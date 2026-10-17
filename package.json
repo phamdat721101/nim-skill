@@ -33,6 +33,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "smoke:search": "tsx scripts/smoke-search-as-scp-e2e.ts",
+    "schema:memory": "node --import tsx scripts/generate-knowledge-schema.ts",
+    "smoke:memory": "vitest run tests/e2e/knowledge-cli.test.ts tests/knowledge-benchmark.test.ts",
     "lint": "tsc -p tsconfig.json --noEmit",
     "prepare": "tsc -p tsconfig.json"
   },

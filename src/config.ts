@@ -39,6 +39,7 @@ import type { GlobalMemoryDeclaration } from './globalmem/types.js';
 import type { HooksConfig } from './hooks/types.js';
 import type { ResolvedGraphSourcesConfig } from './search/graph-sources/config-types.js';
 import { DEFAULT_HOOKS } from './hooks/default-profile.js';
+import { knowledgeConfigSchema, type ResolvedKnowledgeConfig } from './knowledge/schema.js';
 
 // ─── Zod schemas ─────────────────────────────────────────────────────────
 
@@ -225,6 +226,7 @@ const harnessSchema = z.object({
   monitor: z.union([monitorSchema, z.literal(false)]).optional(),
   context: z.union([contextSchema, z.literal(false)]).optional(),
   memory: z.union([memorySchema, z.literal(false)]).optional(),
+  knowledge: z.union([knowledgeConfigSchema, z.literal(false)]).optional(),
   execution: z.union([executionSchema, z.literal(false)]).optional(),
   cache: z.union([cacheSchema, z.literal(false)]).optional(),
   lessons: z.union([lessonsSchema, z.literal(false)]).optional(),
@@ -524,6 +526,7 @@ export interface ResolvedHarnessConfig {
   monitor: ResolvedMonitor | null;
   context: ResolvedContext | null;
   memory: ResolvedMemory | null;
+  knowledge: ResolvedKnowledgeConfig | null;
   execution: ResolvedExecution | null;
   cache: ResolvedCache | null;
   lessons: ResolvedLessons | null;
@@ -745,6 +748,7 @@ export function resolveConfig(input: HarnessConfig = {}): ResolvedHarnessConfig 
     monitor: parsed.monitor ? resolveMonitor(parsed.monitor) : null,
     context: parsed.context ? resolveContext(parsed.context) : null,
     memory: parsed.memory ? resolveMemory(parsed.memory) : null,
+    knowledge: parsed.knowledge || null,
     execution: parsed.execution ? resolveExecution(parsed.execution) : null,
     cache: parsed.cache ? resolveCache(parsed.cache) : null,
     lessons: parsed.lessons ? resolveLessons(parsed.lessons) : null,

@@ -8,7 +8,7 @@ Local-first harness tools for reliable agent work.
 - Preserve useful memory and compact noisy logs.
 - Keep a workspace ready for the next agent.
 
-**Status:** 20 primitives are shipped and installable, including `nim-auditor`: default local host hooks, bounded BM25 recall, and a task-scoped fourth-attempt gate after three equivalent failures. `nim-throttle` (v0.16.0 — trajectory step ceiling, checkpoint handoff, read-slice clamping, and a token-burn dashboard) is implemented and CLI-usable today; its `skills/nim-throttle/SKILL.md` install manifest is not shipped yet, so use it directly via `nim-skill throttle`/`run --throttle`/`monitor --tokens` in this repo.
+**Status:** 21 primitives are shipped and installable, including `nim-auditor` and `nim-memory`. `nim-memory` adds durable file-backed knowledge alongside the existing verification cache: cited ingestion, semantic/episodic/procedural recall, approved procedure reuse, and portable context handoffs. `nim-throttle` is implemented and CLI-usable; its install manifest is not shipped yet.
 
 ## Start here
 
@@ -366,6 +366,7 @@ workflow and verification commands.
 | `nim-search` | Header-aware local BM25 recall over memory, lesson, and archive files, plus an additive AST-aware code/spec search surface (`search overview\|graph\|hydrate\|compile`). |
 | `nim-compact` | Strict candidate validation and separate distilled-memory artifacts; source logs remain immutable. |
 | `nim-globalmem` | Read-only hash audit for drift across declared local memory copies. |
+| `nim-memory` | Durable local-file knowledge, grounded ingestion, bounded recall, and approved procedures. See [workflow](skills/nim-memory/SKILL.md). |
 
 `ctx.memory` is a harness helper, not a separate installable skill. Enable it for
 the local verify-result cache and episodic priors shown in the configuration example.

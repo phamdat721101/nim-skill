@@ -460,6 +460,7 @@ export interface HarnessConfig {
   monitor?: MonitorConfig | false;
   context?: ContextConfig | false;
   memory?: MemoryConfig | false;
+  knowledge?: import('../knowledge/schema.js').KnowledgeConfig | false;
   execution?: ExecutionConfig | false;
   cache?: CacheConfig | false;
   lessons?: LessonsConfig | false;
@@ -487,6 +488,7 @@ export interface SkillContext {
   cache?: CacheHelper;
   context?: ContextHelper;
   memory?: MemoryHelper;
+  knowledge?: import('../knowledge/index.js').KnowledgeHelper;
   lessons?: LessonsHelper;
   /** v0.9 nim-logcompact — opt-in, injected only when harness.logCompact is configured. */
   logCompact?: LogCompactHelper;

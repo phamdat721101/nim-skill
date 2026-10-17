@@ -59,6 +59,9 @@ import { createBudgetHelper, WeeklyTokenLedger } from '../guard/budget.js';
 import { estimateTokensOf } from '../tokens.js';
 import { readFileSync } from 'node:fs';
 import { chunkMarkdown } from '../search/chunk.js';
+import { createKnowledgeHelper } from '../knowledge/index.js';
+import { hash as knowledgeHash } from '../knowledge/schema.js';
+import { redactSecretText } from '../security/secrets.js';
 
 type Dict = Record<string, unknown>;
 
@@ -182,7 +185,7 @@ function buildRunCtx(
   getSearch: () => SearchTrace | undefined;
 } {
   const hasBudget = !!cfg.guard && (!!cfg.guard.taskBudget || cfg.guard.weeklyTokenBudget !== null);
-  const enabled = cfg.cache || cfg.context || cfg.memory || cfg.execution?.isolate || cfg.lessons || cfg.logCompact || cfg.compact || cfg.search || cfg.grill || hasBudget;
+  const enabled = cfg.cache || cfg.context || cfg.memory || cfg.knowledge || cfg.execution?.isolate || cfg.lessons || cfg.logCompact || cfg.compact || cfg.search || cfg.grill || hasBudget;
   if (!enabled) {
     return {
       runCtx: ctx,
@@ -201,6 +204,7 @@ function buildRunCtx(
   if (cfg.cache) runCtx.cache = cacheHandle.helper;
   if (cfg.context) runCtx.context = createContextHelper(cfg.context);
   if (cfg.memory) runCtx.memory = createMemoryHelper(cfg.memory);
+  if (cfg.knowledge) runCtx.knowledge = createKnowledgeHelper(cfg.knowledge);
 
   // v0.8 nim-guard — ctx.budget: opt-in live spend accumulation against the
   // SAME per-task cap Task 2's pre-flight check used. Injected only when a
@@ -338,6 +342,16 @@ export async function runHarnessed<O extends Dict = Dict>(
     return trace;
   };
   const dur = () => Date.now() - startedAt;
+  const captureEpisode = (outcome: 'SUCCESS' | 'FAILURE' | 'TIMEOUT', observations: string, checks: Array<{ strategy: string; pass: boolean }> = []) => {
+    if (!cfg.knowledge?.captureEpisodes || !runCtx.knowledge) return;
+    runCtx.knowledge.recordEpisode({
+      sessionId: 'session-' + knowledgeHash(String(ctx.sessionId ?? ctx.agentId)).slice(0, 24),
+      taskId: String(ctx.taskId ?? skill.name), turnId: traceId, action: skill.name, tool: skill.name, outcome,
+      observations: redactSecretText(observations).slice(0, 4000), evidence: [],
+      verified: outcome === 'SUCCESS' && checks.length > 0 && checks.every(c => c.pass),
+      ...(checks.length ? { verification: { source: 'harness' as const, checks: checks.map(c => ({ strategy: c.strategy, pass: c.pass })) } } : {}),
+    });
+  };
 
   // v0.8 nim-guard — build the BudgetTrace only when a per-task budget is
   // configured (additive/optional, same precedent as cache/disclosure/
@@ -435,6 +449,7 @@ export async function runHarnessed<O extends Dict = Dict>(
     output = await executeWithTimeout<O>(skill, validated, runCtx, cfg.errorHandler, maxDurationMs, controller);
   } catch (err) {
     const cls = err instanceof HarnessExecutionError ? err.error.class : classify(err).class;
+    captureEpisode(cls === 'timeout' ? 'TIMEOUT' : 'FAILURE', classify(err).message);
     // A direct runHarnessed caller has no host PostToolUse event. When the
     // project explicitly enabled hooks, persist this final classified failure
     // under the caller's task/session identity so it cannot be forgotten.
@@ -461,6 +476,7 @@ export async function runHarnessed<O extends Dict = Dict>(
 
   // ④ enforcer (with U4 verify-cache short-circuit)
   const enforced = await enforceWithMemory<O>(skill, output, validated, runCtx, cfg);
+  captureEpisode(enforced.verified ? 'SUCCESS' : 'FAILURE', `Task ${skill.name}; verification ${enforced.verified ? 'passed' : 'failed'}`, enforced.checks);
 
   // v0.3 cache-ROI: fold the provider usage the skill recorded into the trace.
   const usage = getCacheUsage();

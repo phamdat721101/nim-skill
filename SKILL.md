@@ -9,7 +9,7 @@ description: |
   runHarnessed(), gating a proposed Write/Edit before it lands, plus v0.9
   nim-logcompact (subprocess output compaction) and nim-propose (a plan-first
   approval gate on nim-guard with owner-profile learning), local memory search,
-  safe distillation, and read-only global-memory drift checks. Composes 19
+  safe distillation, and read-only global-memory drift checks. Composes 21
   installable primitives. Zero network on the default path. MIT.
 version: 0.17.0
 author: phamdat721101 (PhamDat / @nxNim9)
@@ -75,6 +75,7 @@ sub_skills:
   - skills/nim-compact
   - skills/nim-globalmem
   - skills/nim-auditor
+  - skills/nim-memory
 ---
 
 

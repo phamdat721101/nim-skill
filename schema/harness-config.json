@@ -7,6 +7,7 @@
     "harness": {
       "type": "object",
       "properties": {
+        "knowledge": { "oneOf": [{ "const": false }, { "$ref": "knowledge-config.json" }] },
         "guard": {
           "oneOf": [
             { "const": false },

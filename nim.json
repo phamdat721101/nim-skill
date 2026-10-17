@@ -10,6 +10,14 @@
           "configFiles": [],
           "commands": ["npx vitest run tests/search-benchmark.test.ts"],
           "evidenceFile": ".nim/deliver/qa-evidence.json"
+        },
+        "memory": {
+          "contract": ".nim/deliver/memory-contract.json",
+          "configFiles": [],
+          "commands": [
+            "node node_modules/vitest/vitest.mjs run tests/knowledge-schema.test.ts"
+          ],
+          "evidenceFile": ".nim/deliver/memory-evidence.json"
         }
       }
     }

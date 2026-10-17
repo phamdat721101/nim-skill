@@ -44,6 +44,7 @@ import { deliveryBriefTemplate, runDeliveryCheck, format3LineHandover, generateT
 import { createMemoryHelper, verifyKey } from './memory/index.js';
 import { createLogCompactHelper } from './logcompact/index.js';
 import { registerSearchCommands } from './search/cli.js';
+import { registerMemoryCommands } from './knowledge/cli.js';
 import { createCompactor, validateCompactionOutput } from './compact/index.js';
 import { createGlobalMemoryAuditor } from './globalmem/index.js';
 import { DEFAULT_HOOKS } from './hooks/default-profile.js';
@@ -83,6 +84,7 @@ program
   .name('nim-skill')
   .description('Local-first agent-harness toolkit: runHarnessed() + reliability primitives.')
   .version(VERSION);
+registerMemoryCommands(program);
 
 const architectCmd = program.command('architect').description('Local-first system architecture review and system design engine.');
 architectCmd.command('ground').argument('<target>').option('--query <query>', 'BM25 recall query', 'architecture design failure').action((target: string, opts: { query: string }) => {
