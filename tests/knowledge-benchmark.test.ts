@@ -3,8 +3,8 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { estimateTokens } from '../src/tokens.js';
-import { hash, recordBase, type KnowledgeProposal, type ProposedRecord } from '../src/knowledge/index.js';
-import { temporaryKnowledge } from './knowledge-fixtures.js';
+import { createKnowledgeHelper, hash, recordBase, type KnowledgeProposal, type ProposedRecord } from '../src/knowledge/index.js';
+import { proposalFor, seedGraphKnowledge, temporaryKnowledge } from './knowledge-fixtures.js';
 
 describe('reproducible 50-document memory evaluation', () => {
   it('gates required fact coverage and labeled recall, and reports measured efficiency', async () => {
@@ -47,5 +47,43 @@ describe('reproducible 50-document memory evaluation', () => {
     const report = { corpusVersion: 'synthetic-50-v1', documentCount: 50, labeledQueries: labels.length, requiredFactCoverage: 1, recallAt5: recall, exactIdentifierRecallAt5: identifierRecall, countingMode: 'estimated', rawCorpusTokens: rawTokens, meanQueryTokens: measurements.reduce((s, m) => s + m.tokens, 0) / measurements.length, p95LatencyMs: sorted[Math.ceil(sorted.length * 0.95) - 1], measurements };
     console.log('MEMORY_BENCHMARK ' + JSON.stringify(report));
     if (process.env.NIM_MEMORY_BENCHMARK_OUTPUT) writeFileSync(process.env.NIM_MEMORY_BENCHMARK_OUTPUT, JSON.stringify(report, null, 2) + '\n');
+  }, 120000);
+});
+
+describe('frozen graph lesson evaluation', () => {
+  it('gates exact identifier recall, negative scope and graph evidence paths', async () => {
+    const { h, dir, lesson } = await seedGraphKnowledge();
+    const names = ['Amber', 'Birch', 'Coral', 'Dune', 'Elm', 'Flint', 'Grove', 'Hazel', 'Iris', 'Jade'];
+    const body = names.map(name => `handle${name}Graph requires a pinned snapshot after ERR_${name.toUpperCase()}_VERSION.`).join('\n');
+    const path = join(dir, 'labeled-lessons.md'); writeFileSync(path, body);
+    const packet = await h.ingest(path); h.commit(packet.proposal!);
+    const records = names.map((name, i) => {
+      const r = lesson('lesson-' + name);
+      r.payload.statement = body.split('\n')[i]!; r.payload.trigger.identifiers = ['handle' + name + 'Graph']; r.payload.trigger.errorCodes = [];
+      r.provenance = [{ sourceId: packet.manifest.id, sourceVersionHash: packet.manifest.versionHash, contentHash: hash(body), startLine: i + 1, endLine: i + 1, quoteHash: hash(body.split('\n')[i]!) }];
+      return r;
+    });
+    h.commit(proposalFor(h, records)); for (const r of records) h.approve(r.id, 'evaluation-owner', 'Reviewed fixed corpus source');
+    h.commit(proposalFor(h, records.map((r, i) => ({ ...recordBase('test', 'eval-edge-' + i), kind: 'relationship' as const, payload: { from: r.id, to: packet.manifest.id, relation: 'supports' as const } }))));
+    const measurements: Array<{ identifier: string; lexicalMs: number; graphMs: number; hydrateMs: number; found: boolean; tokens: number }> = [];
+    for (const name of names) {
+      const identifier = 'handle' + name + 'Graph';
+      const request = { intent: identifier, identifiers: [identifier], tool: 'memory', stack: ['typescript'], environmentVersions: { node: '20' }, budget: 8000 };
+      const begin = performance.now(), recalled = h.recallLessons(request), lexicalMs = performance.now() - begin;
+      const graphStart = performance.now(), graph = h.graphQuery({ origins: [recalled.hits[0]!.ref.id], budget: 8000 }), graphMs = performance.now() - graphStart;
+      const hydrationStart = performance.now(), hydrated = h.hydrateRecords({ refs: [recalled.hits[0]!.ref], sequence: recalled.snapshotSequence, budget: 8000 }), hydrateMs = performance.now() - hydrationStart;
+      expect(hydrated.slices[0]!.citations[0]!.sourceVersionHash).toBe(packet.manifest.versionHash);
+      expect(graph.nodes.some(r => r.id === packet.manifest.id)).toBe(true);
+      expect(h.recallLessons({ ...request, environmentVersions: { node: '99' } }).hits).toEqual([]);
+      expect(h.recallLessons({ ...request, identifiers: ['handle' + name] }).hits).toEqual([]);
+      measurements.push({ identifier, lexicalMs, graphMs, hydrateMs, found: recalled.hits.some(hit => hit.ref.id === 'lesson-' + name), tokens: recalled.budget.used + graph.budget.used + hydrated.budget.used });
+    }
+    const isolated = createKnowledgeHelper({ ...h.store.config, root: join(dir, 'other-project'), projectId: 'other' });
+    expect(isolated.recallLessons({ intent: 'handleAmberGraph' }).hits).toEqual([]);
+    const recallAt5 = measurements.filter(m => m.found).length / names.length;
+    expect(recallAt5).toBe(1);
+    const report = { corpusVersion: 'graph-lessons-10-v1', queries: names.length, recallAt5, exactIdentifierRecall: recallAt5, negativeScopeCases: 21, countingMode: 'estimated', measurements };
+    console.log('GRAPH_MEMORY_BENCHMARK ' + JSON.stringify(report));
+    if (process.env.NIM_GRAPH_BENCHMARK_OUTPUT) writeFileSync(process.env.NIM_GRAPH_BENCHMARK_OUTPUT, JSON.stringify(report, null, 2) + '\n');
   }, 120000);
 });

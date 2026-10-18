@@ -9,6 +9,7 @@ docs/features/*
 !docs/prd/
 docs/prd/*
 !docs/prd/memory-layer-implementation.md
+!docs/prd/graph-memory-implementation.md
 *.log
 .DS_Store
 .env

@@ -4,6 +4,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { redactSecretText } from '../security/secrets.js';
 import { assertCitation, canonical, hash, KnowledgeError, proposalSchema, proposedRecordSchema, receiptSchema, seal, skillHeader, type CommitReceipt, type KnowledgeProposal, type KnowledgeRecord, type ProposedRecord, type ResolvedKnowledgeConfig } from './schema.js';
+import { validateGraphRecords } from './validation.js';
 
 export interface KnowledgeSnapshot { sequence: number; records: KnowledgeRecord[]; history: KnowledgeRecord[]; sources: Map<string, string>; receipts: CommitReceipt[]; recordReceipts: Map<string, string>; }
 export interface CommitResult { committed: true; receipt: CommitReceipt; duplicate: boolean; warnings: string[]; }
@@ -41,7 +42,10 @@ function parseJson(path: string): unknown {
 
 export class KnowledgeStore {
   readonly root: string;
-  constructor(readonly config: ResolvedKnowledgeConfig) { this.root = resolve(config.root); }
+  constructor(readonly config: ResolvedKnowledgeConfig) {
+    if (config.learning && config.learning.enabled && (!config.graph || !config.graph.enabled)) throw new KnowledgeError('INVALID_INPUT', 'Lesson learning requires graph memory');
+    this.root = resolve(config.root);
+  }
   path(...parts: string[]): string { return storePath(this.root, ...parts); }
 
   snapshot(atSequence?: number): KnowledgeSnapshot {
@@ -54,7 +58,10 @@ export class KnowledgeStore {
         if (!/^\d{12}-[a-f0-9]{64}$/.test(name)) throw new KnowledgeError('CORRUPT_STORE', 'Unknown transaction directory');
         const sequence = Number(name.slice(0, 12));
         if (atSequence !== undefined && sequence > atSequence) break;
-        const receipt = receiptSchema.parse(parseJson(this.path('transactions', name, 'receipt.json')));
+        const rawReceipt = parseJson(this.path('transactions', name, 'receipt.json')) as { schemaVersion?: unknown };
+        if (typeof rawReceipt?.schemaVersion === 'number' && Number.isInteger(rawReceipt.schemaVersion) && rawReceipt.schemaVersion > 2) throw new KnowledgeError('UNSUPPORTED_VERSION', 'Unsupported knowledge receipt version');
+        const receipt = receiptSchema.parse(rawReceipt);
+        if (receipt.validator !== `knowledge-v${receipt.schemaVersion}`) throw new KnowledgeError('CORRUPT_STORE', 'Receipt validator version mismatch');
         const { receiptHash, ...body } = receipt;
         if (hash(body) !== receiptHash || receipt.sequence !== receipts.length + 1 || receipt.sequence !== sequence || receipt.previousReceiptHash !== (receipts.at(-1)?.receiptHash ?? null) || name !== `${String(sequence).padStart(12, '0')}-${receipt.transactionId}`) throw new KnowledgeError('CORRUPT_STORE', 'Receipt chain mismatch');
         const raw = parseJson(this.path('transactions', name, 'records.json'));
@@ -62,6 +69,7 @@ export class KnowledgeStore {
         for (const entry of raw) {
           const { versionHash, ...candidate } = entry as KnowledgeRecord;
           const record = proposedRecordSchema.parse(candidate);
+          if (record.schemaVersion > receipt.schemaVersion) throw new KnowledgeError('CORRUPT_STORE', 'Record exceeds transaction schema version');
           if (hash(record) !== versionHash || record.projectId !== this.config.projectId || record.revision !== (current.get(record.id)?.revision ?? 0) + 1) throw new KnowledgeError('CORRUPT_STORE', 'Record version mismatch');
           const sealed = { ...record, versionHash };
           current.set(record.id, sealed); history.push(sealed); recordReceipts.set(versionHash, receiptHash);
@@ -97,15 +105,19 @@ export class KnowledgeStore {
   }
 
   parseProposal(input: unknown): KnowledgeProposal {
+    if (input && typeof input === 'object' && 'schemaVersion' in input && input.schemaVersion !== 1 && input.schemaVersion !== 2) throw new KnowledgeError('UNSUPPORTED_VERSION', 'Unsupported knowledge proposal version');
     const parsed = proposalSchema.safeParse(input);
     if (!parsed.success) throw new KnowledgeError('INVALID_INPUT', 'Invalid knowledge proposal schema');
     assertSafeText(canonical(parsed.data));
     if (parsed.data.projectId !== this.config.projectId || parsed.data.records.some(r => r.projectId !== this.config.projectId)) throw new KnowledgeError('INVALID_INPUT', 'Project namespace mismatch');
+    if (parsed.data.schemaVersion === 2 && (!this.config.graph || !this.config.graph.enabled)) throw new KnowledgeError('CAPABILITY_UNAVAILABLE', 'Graph memory is disabled');
+    if (parsed.data.records.some(r => r.kind === 'lesson' || r.kind === 'reuse-outcome') && (!this.config.learning || !this.config.learning.enabled)) throw new KnowledgeError('CAPABILITY_UNAVAILABLE', 'Lesson learning is disabled');
     return parsed.data;
   }
 
   private validate(proposal: KnowledgeProposal, snapshot: KnowledgeSnapshot, approved: boolean): void {
     if (snapshot.sequence !== proposal.expectedSequence) throw new KnowledgeError('CONFLICT', 'Proposal snapshot is stale');
+    if (this.config.graph && this.config.graph.enabled || proposal.schemaVersion === 2) validateGraphRecords(proposal, snapshot, approved);
     const current = new Map(snapshot.records.map(r => [r.id, r]));
     const all = new Map([...snapshot.history, ...proposal.records.map(seal)].map(r => [r.versionHash, r]));
     const knownIds = new Set([...current.keys(), ...proposal.records.map(r => r.id)]);
@@ -183,8 +195,8 @@ export class KnowledgeStore {
       this.validate(proposal, snapshot, approved);
       const sequence = snapshot.sequence + 1, transactionId = hash({ sequence, proposalHash, projectId: proposal.projectId });
       const records = proposal.records.map(seal);
-      const body = { schemaVersion: 1 as const, sequence, transactionId, previousReceiptHash: snapshot.receipts.at(-1)?.receiptHash ?? null, proposalHash, idempotencyKey: proposal.idempotencyKey, recordsHash: hash(records), sourceHashes: Object.keys(proposal.sources).sort(), validator: 'knowledge-v1' as const, checks: ['schema', 'namespace', 'revision', 'citations', 'coverage', 'promotion'], createdAt: new Date().toISOString() };
-      const receipt: CommitReceipt = { ...body, receiptHash: hash(body) };
+      const body = { schemaVersion: proposal.schemaVersion, sequence, transactionId, previousReceiptHash: snapshot.receipts.at(-1)?.receiptHash ?? null, proposalHash, idempotencyKey: proposal.idempotencyKey, recordsHash: hash(records), sourceHashes: Object.keys(proposal.sources).sort(), validator: proposal.schemaVersion === 2 ? 'knowledge-v2' as const : 'knowledge-v1' as const, checks: ['schema', 'namespace', 'revision', 'citations', 'coverage', 'promotion'], createdAt: new Date().toISOString() };
+      const receipt = receiptSchema.parse({ ...body, receiptHash: hash(body) });
       const stagingId = randomUUID();
       staging = this.path('staging', stagingId);
       mkdirSync(staging, { recursive: true });
@@ -213,7 +225,7 @@ export class KnowledgeStore {
     if (record.status === 'retracted' || record.status === 'superseded') throw new KnowledgeError('INVALID_INPUT', 'Cannot approve an inactive record');
     const { versionHash: _, ...previous } = record;
     const updated: ProposedRecord = { ...previous, revision: record.revision + 1, status: 'active', approval: { actor, reason, at: new Date().toISOString() } };
-    return this.commitInternal({ schemaVersion: 1, projectId: this.config.projectId, idempotencyKey: 'approval-' + hash(updated), expectedSequence: snapshot.sequence, sourceVersions: [...new Set(record.provenance.map(c => c.sourceVersionHash))], records: [updated], sources: {}, coverage: record.provenance.filter((c, i, a) => a.findIndex(x => x.sourceId === c.sourceId) === i).map(c => { const source = snapshot.history.find(r => r.versionHash === c.sourceVersionHash)!; const count = source.kind === 'source' ? source.payload.unitCount : 0; return { sourceId: c.sourceId, expectedUnits: count, coveredUnits: count, omittedUnits: 0 }; }) }, true);
+    return this.commitInternal({ schemaVersion: record.schemaVersion, projectId: this.config.projectId, idempotencyKey: 'approval-' + hash(updated), expectedSequence: snapshot.sequence, sourceVersions: [...new Set(record.provenance.map(c => c.sourceVersionHash))], records: [updated], sources: {}, coverage: record.provenance.filter((c, i, a) => a.findIndex(x => x.sourceId === c.sourceId) === i).map(c => { const source = snapshot.history.find(r => r.versionHash === c.sourceVersionHash)!; const count = source.kind === 'source' ? source.payload.unitCount : 0; return { sourceId: c.sourceId, expectedUnits: count, coveredUnits: count, omittedUnits: 0 }; }) }, true);
   }
 
   recover(): { sequence: number; abandonedStaging: string[]; lockReleased: boolean } {

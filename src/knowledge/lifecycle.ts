@@ -60,7 +60,7 @@ export function consolidateMemory(store: KnowledgeStore, sessionId: string, synt
   if (existsSync(checkpoint)) {
     const saved = JSON.parse(readFileSync(checkpoint, 'utf8')) as { proposalId: string };
     const previous = store.readProposal(saved.proposalId);
-    if (previous.expectedSequence === snapshot.sequence || previous.records.every(r => snapshot.records.some(stored => stored.id === r.id))) return { status: 'DRAFTED', proposalId: saved.proposalId, failures, snapshotSequence: snapshot.sequence };
+    if (previous.expectedSequence === snapshot.sequence || snapshot.receipts.some(r => r.proposalHash === hash(previous))) return { status: 'DRAFTED', proposalId: saved.proposalId, failures, snapshotSequence: snapshot.sequence };
     const refreshed = store.propose({ ...previous, expectedSequence: snapshot.sequence });
     writeProjection(store, ['jobs', trajectoryHash + '.json'], JSON.stringify({ proposalId: refreshed.proposalId, sequence: snapshot.sequence }));
     return { status: 'DRAFTED', proposalId: refreshed.proposalId, failures, snapshotSequence: snapshot.sequence };

@@ -1,79 +1,160 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "knowledge-receipt",
-  "type": "object",
-  "properties": {
-    "schemaVersion": {
-      "const": 1
-    },
-    "transactionId": {
-      "type": "string",
-      "pattern": "^[a-f0-9]{64}$"
-    },
-    "sequence": {
-      "type": "integer",
-      "exclusiveMinimum": 0
-    },
-    "previousReceiptHash": {
-      "anyOf": [
-        {
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "transactionId": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
         },
-        {
-          "type": "null"
+        "sequence": {
+          "type": "integer",
+          "exclusiveMinimum": 0
+        },
+        "previousReceiptHash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposalHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "idempotencyKey": {
+          "type": "string"
+        },
+        "recordsHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "sourceHashes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "receiptHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "validator": {
+          "const": "knowledge-v1"
         }
-      ]
+      },
+      "required": [
+        "transactionId",
+        "sequence",
+        "previousReceiptHash",
+        "proposalHash",
+        "idempotencyKey",
+        "recordsHash",
+        "sourceHashes",
+        "checks",
+        "createdAt",
+        "receiptHash",
+        "schemaVersion",
+        "validator"
+      ],
+      "additionalProperties": false
     },
-    "proposalHash": {
-      "type": "string",
-      "pattern": "^[a-f0-9]{64}$"
-    },
-    "idempotencyKey": {
-      "type": "string"
-    },
-    "recordsHash": {
-      "type": "string",
-      "pattern": "^[a-f0-9]{64}$"
-    },
-    "sourceHashes": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "^[a-f0-9]{64}$"
-      }
-    },
-    "validator": {
-      "const": "knowledge-v1"
-    },
-    "checks": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
-    "createdAt": {
-      "type": "string",
-      "format": "date-time"
-    },
-    "receiptHash": {
-      "type": "string",
-      "pattern": "^[a-f0-9]{64}$"
+    {
+      "type": "object",
+      "properties": {
+        "transactionId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "exclusiveMinimum": 0
+        },
+        "previousReceiptHash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposalHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "idempotencyKey": {
+          "type": "string"
+        },
+        "recordsHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "sourceHashes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "receiptHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "schemaVersion": {
+          "const": 2
+        },
+        "validator": {
+          "const": "knowledge-v2"
+        }
+      },
+      "required": [
+        "transactionId",
+        "sequence",
+        "previousReceiptHash",
+        "proposalHash",
+        "idempotencyKey",
+        "recordsHash",
+        "sourceHashes",
+        "checks",
+        "createdAt",
+        "receiptHash",
+        "schemaVersion",
+        "validator"
+      ],
+      "additionalProperties": false
     }
-  },
-  "required": [
-    "schemaVersion",
-    "transactionId",
-    "sequence",
-    "previousReceiptHash",
-    "proposalHash",
-    "idempotencyKey",
-    "recordsHash",
-    "sourceHashes",
-    "validator",
-    "checks",
-    "createdAt",
-    "receiptHash"
-  ],
-  "additionalProperties": false
+  ]
 }

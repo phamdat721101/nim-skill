@@ -53,3 +53,46 @@ addresses; it must reject redirects and oversized responses.
 Token budgets use the shared estimated counter unless a host supplies an exact
 counter. Prefix equality proves stable bytes, not provider cache usage. Performance
 figures from `smoke:memory` describe only its reproducible synthetic corpus.
+
+## Graph memory and lessons (explicit opt-in)
+
+```json
+{ "harness": { "knowledge": {
+  "root": ".nim-memory", "projectId": "my-project",
+  "graph": { "enabled": true },
+  "learning": { "enabled": true, "mode": "advisory" }
+} } }
+```
+
+`ctx.knowledge.graphQuery({origins,sequence,...})` returns bounded headers,
+version/snapshot edge bindings, shortest paths, work counters and omissions.
+`hydrateRecords({refs:[{id,versionHash}],sequence,budget,format})` preserves exact
+versions and citations; procedure bodies still require approved `loadSkill`.
+The disposable adjacency index is rebuilt from canonical receipts if stale or damaged.
+
+```bash
+nim-skill memory graph-query --input graph-query.json
+nim-skill memory hydrate-records --input record-refs.json
+nim-skill memory learn --session session-id
+nim-skill memory lessons recall --input task-context.json
+nim-skill memory record-reuse --input observed-outcome.json
+```
+
+`learn` returns an evidence packet and `HANDOFF_REQUIRED` without an explicit
+library `synthesizeLessons` host adapter. A host returns a cited v2 proposal;
+`learn` validates and saves it, never commits or approves it. Commit it explicitly.
+Inference lessons remain provisional until owner approval. Lesson approval does
+not approve a procedure. Record actual outcomes with stable event IDs; changed
+evidence under a reused ID fails with `CONFLICT`.
+
+Recall accepts intent, whole identifiers, tool/action, paths, error codes, stack,
+exact environment versions and cited per-lesson precondition assessments. Missing
+context is uncertain; known mismatches are excluded. BM25 relevance alone does not
+establish applicability. `includeProvisional` adds uncertain advisory evidence only.
+Hydrate evidence before changing a task plan; advisory recall never blocks actions.
+
+New operations use v2 stdout envelopes and schemas in `schema/knowledge-*.json`.
+Existing v1 CLI responses and immutable receipt bytes remain unchanged. Readers
+accept mixed v1/v2 chains; older binaries require a separate v1 store after v2 writes.
+Disabled features create no new graph/lesson writes. Hosts without native hooks
+must call these CLI/library operations explicitly; no implicit Codex hook is claimed.

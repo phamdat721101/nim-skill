@@ -13,7 +13,22 @@ export function temporaryKnowledge(options: Parameters<typeof createKnowledgeHel
 export function proposalFor(h: KnowledgeHelper, records: ProposedRecord[]): KnowledgeProposal {
   const snapshot = h.store.snapshot(), sourceVersions = [...new Set(records.flatMap(r => r.provenance.map(c => c.sourceVersionHash)))];
   const sources = sourceVersions.map(v => snapshot.history.find(r => r.versionHash === v)!);
-  return { schemaVersion: 1, projectId: 'test', expectedSequence: snapshot.sequence, idempotencyKey: hash(records), sourceVersions, records, sources: {}, coverage: sources.map(s => ({ sourceId: s.id, expectedUnits: s.kind === 'source' ? s.payload.unitCount : 0, coveredUnits: s.kind === 'source' ? s.payload.unitCount : 0, omittedUnits: 0 })) };
+  return { schemaVersion: records.some(r => r.schemaVersion === 2) ? 2 : 1, projectId: 'test', expectedSequence: snapshot.sequence, idempotencyKey: hash(records), sourceVersions, records, sources: {}, coverage: sources.map(s => ({ sourceId: s.id, expectedUnits: s.kind === 'source' ? s.payload.unitCount : 0, coveredUnits: s.kind === 'source' ? s.payload.unitCount : 0, omittedUnits: 0 })) };
+}
+
+export async function seedGraphKnowledge() {
+  const seeded = await seedKnowledge('ERR_GRAPH_VERSION: hydrateRecords must pin the graph snapshot.\nA fresh verification confirms that a pinned snapshot preserves exact evidence.');
+  const h = createKnowledgeHelper({ ...seeded.h.store.config, graph: {}, learning: {} });
+  h.recordEpisode({ sessionId: 'learning-session', taskId: 'graph-task', turnId: 'failure', action: 'hydrateRecords', tool: 'memory', outcome: 'FAILURE', observations: 'ERR_GRAPH_VERSION while reading current graph revision', evidence: [], verified: false });
+  const verified = h.recordEpisode({ sessionId: 'learning-session', taskId: 'graph-task', turnId: 'fix', action: 'hydrateRecords', tool: 'memory', outcome: 'SUCCESS', observations: 'Pinned snapshot preserved the citation', evidence: [], verified: true, verification: { source: 'host', checks: [{ strategy: 'exact-version', pass: true }] } });
+  const failure = h.store.snapshot().records.find(r => r.kind === 'episode' && r.payload.outcome === 'FAILURE')!;
+  const success = h.store.snapshot().records.find(r => r.kind === 'episode' && r.payload.outcome === 'SUCCESS')!;
+  const ref = (r: { id: string; versionHash: string }) => ({ id: r.id, versionHash: r.versionHash });
+  const lesson = (id = 'lesson-graph'): Extract<ProposedRecord, { kind: 'lesson' }> => ({
+    ...recordBase('test', id), schemaVersion: 2, kind: 'lesson', status: 'provisional', provenance: [seeded.citation],
+    payload: { statement: 'ERR_GRAPH_VERSION: pin the graph snapshot before hydrateRecords.', claimType: 'inference', failureClass: 'version-mismatch', trigger: { identifiers: ['hydrateRecords'], errorCodes: ['ERR_GRAPH_VERSION'], pathGlobs: [], tool: 'memory' }, scope: { projectId: 'test', stack: ['typescript'], versionConstraints: ['node=20'] }, preconditions: [], counterexamples: [], episodeRefs: [ref(failure)], verificationRefs: [{ episode: ref(success), receiptHash: verified.receipt.receiptHash }] },
+  });
+  return { ...seeded, h, failure, success, lesson, ref };
 }
 export async function seedKnowledge(text = 'Redis refresh uses atomic SETNX with a 120 second TTL.') {
   const { dir, h } = temporaryKnowledge();

@@ -39,6 +39,84 @@
     "captureEpisodes": {
       "type": "boolean",
       "default": false
+    },
+    "graph": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "maxDepth": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3,
+              "default": 2
+            },
+            "maxNodes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 40
+            },
+            "maxEdges": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 80
+            },
+            "budget": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8000,
+              "default": 2000
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        {
+          "const": false
+        }
+      ],
+      "default": false
+    },
+    "learning": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "mode": {
+              "const": "advisory",
+              "default": "advisory"
+            },
+            "topK": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 5
+            },
+            "budget": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8000,
+              "default": 1500
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        {
+          "const": false
+        }
+      ],
+      "default": false
     }
   },
   "required": [],

@@ -22,11 +22,12 @@ function recordText(record: KnowledgeRecord): string {
     case 'procedure': return [record.payload.name, record.payload.description, ...record.payload.triggers, ...record.payload.steps].join('\n');
     case 'source': return record.payload.locator;
     case 'relationship': return '';
+    case 'lesson': case 'reuse-outcome': return '';
   }
 }
 function documents(snapshot: KnowledgeSnapshot): Document[] {
   return snapshot.records.flatMap(record => {
-    if (record.kind === 'relationship') return [];
+    if (record.kind === 'relationship' || record.kind === 'lesson' || record.kind === 'reuse-outcome') return [];
     if (record.kind === 'source') {
       const text = snapshot.sources.get(record.payload.contentHash)!;
       return extractionChunks(record, text).map((chunk, i) => ({ id: `${record.id}:chunk:${i}`, record, text: text.split('\n').slice(chunk.startLine - 1, chunk.endLine).join('\n'), citations: [chunk.citation] }));

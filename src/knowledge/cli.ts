@@ -3,7 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadNimJson } from '../config.js';
 import { runHarnessed, HarnessExecutionError } from '../harness/runtime.js';
-import { createKnowledgeHelper, KnowledgeError, packMemory, type KnowledgeHelper } from './index.js';
+import { createKnowledgeHelper, KnowledgeError, packMemory, GRAPH_SEAMS, type KnowledgeHelper } from './index.js';
 import type { MemoryTier } from './retrieval.js';
 
 interface CliOptions { dir: string; root?: string; projectId?: string; }
@@ -17,7 +17,7 @@ export function registerMemoryCommands(program: Command): void {
     .option('--dir <path>', 'workspace root', '.')
     .option('--root <path>', 'memory root relative to workspace')
     .option('--project-id <id>', 'project namespace');
-  const execute = async (operation: string, action: (helper: KnowledgeHelper, dir: string) => unknown | Promise<unknown>, xmlBudget?: number) => {
+  const execute = async (operation: string, action: (helper: KnowledgeHelper, dir: string) => unknown | Promise<unknown>, xmlBudget?: number, version: 1 | 2 = 1) => {
     try {
       const opts = group.opts<CliOptions>(), dir = resolve(opts.dir), harness = loadNimJson(dir);
       const configured = harness.knowledge || {};
@@ -32,13 +32,20 @@ export function registerMemoryCommands(program: Command): void {
         const packed = packMemory(data.hits ?? data.slices ?? [], xmlBudget);
         process.stdout.write(packed.xml + '\n');
         if (packed.omittedIds.length) process.stderr.write('nim: memory XML omitted slices to preserve the requested budget\n');
-      } else process.stdout.write(JSON.stringify({ schemaVersion: 1, ...result.output }) + '\n');
+      } else process.stdout.write(JSON.stringify({ schemaVersion: version, ...result.output }) + '\n');
     } catch (e) {
       const cause = e instanceof HarnessExecutionError ? e.error.cause : e;
       const error = cause instanceof KnowledgeError ? { code: cause.code, seam: cause.seam, message: cause.message } : { code: 'INVALID_INPUT', seam: 'memory:boundary', message: 'Memory operation failed; check inputs and local filesystem access' };
-      process.stdout.write(JSON.stringify({ schemaVersion: 1, ok: false, error }) + '\n'); process.exitCode = 1;
+      if (version === 2) error.seam = GRAPH_SEAMS[error.seam.split(':')[1] as keyof typeof GRAPH_SEAMS] ?? GRAPH_SEAMS.boundary;
+      process.stdout.write(JSON.stringify({ schemaVersion: version, ok: false, error }) + '\n'); process.exitCode = 1;
     }
   };
+  const graphOperation = (name: string, action: (h: KnowledgeHelper, input: unknown) => unknown) => (opts: { input: string }) => execute(name, h => action(h, jsonInput(opts.input)), undefined, 2);
+  group.command('graph-query').requiredOption('--input <path>', 'graph query JSON or - for stdin').action(graphOperation('graph-query', (h, input) => h.graphQuery(input as Parameters<KnowledgeHelper['graphQuery']>[0])));
+  group.command('hydrate-records').requiredOption('--input <path>', 'exact record references and pinned sequence JSON').action(graphOperation('hydrate-records', (h, input) => h.hydrateRecords(input as Parameters<KnowledgeHelper['hydrateRecords']>[0])));
+  group.command('record-reuse').requiredOption('--input <path>', 'observed lesson reuse JSON').action(graphOperation('record-reuse', (h, input) => h.recordReuseOutcome(input as Parameters<KnowledgeHelper['recordReuseOutcome']>[0])));
+  group.command('lessons').command('recall').requiredOption('--input <path>', 'task intent, scope and evidence JSON').action(graphOperation('lesson-recall', (h, input) => h.recallLessons(input as Parameters<KnowledgeHelper['recallLessons']>[0])));
+  group.command('learn').requiredOption('--session <id>').option('--task <id>').option('--sequence <n>').option('--budget <n>', 'packet budget', '2000').option('--recipe <version>', 'synthesis recipe', 'lesson-v1').action((opts: { session: string; task?: string; sequence?: string; budget: string; recipe: string }) => execute('learn', h => h.learn({ sessionId: opts.session, taskId: opts.task, sequence: opts.sequence === undefined ? undefined : Number(opts.sequence), budget: Number(opts.budget), recipeVersion: opts.recipe }), undefined, 2));
   group.command('ingest').argument('<path-or-url>').option('--repository', 'ingest a bounded Git tracked-file corpus').action((path: string, opts: { repository?: boolean }) => execute('ingest', async (helper, dir) => {
     const locator = /^https?:\/\//i.test(path) ? path : resolve(dir, path);
     if (opts.repository) {

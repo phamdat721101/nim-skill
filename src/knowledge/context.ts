@@ -7,10 +7,11 @@ import { KnowledgeStore, assertSafeText } from './store.js';
 import { skillHeader, type MemoryHit } from './retrieval.js';
 import { withDeadline } from './ingest.js';
 import { existsSync, readFileSync } from 'node:fs';
+import type { LessonHostCapabilities } from './learning.js';
 
 export interface ResearchSummary { claims: Array<{ claim: string; evidence: string; exactCitations: Citation[] }>; }
 const researchSchema = z.object({ claims: z.array(z.object({ claim: z.string().min(1), evidence: z.string().min(1), exactCitations: z.array(citationSchema).min(1) }).strict()).min(1) }).strict();
-export interface HostCapabilities {
+export interface HostCapabilities extends LessonHostCapabilities {
   countTokens?: (text: string) => number;
   research?: (request: { query: string; snapshotSequence: number; maxReturnTokens: number; signal: AbortSignal }) => Promise<ResearchSummary>;
   checkpoint?: (request: { sessionId: string; handoff: HandoffInput }) => Promise<void>;

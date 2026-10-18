@@ -22,13 +22,14 @@ export interface SourceAdapter {
 }
 export interface IngestOptions { adapter?: SourceAdapter; signal?: AbortSignal; maxPacketTokens?: number; repository?: { root: string; revision: string; path: string }; }
 export interface ExtractionChunk { id: string; startLine: number; endLine: number; preview: string; truncated: boolean; citation: Citation; }
+type SourceProposal = Extract<KnowledgeProposal, { schemaVersion: 1 }>;
 export interface IngestionPacket {
   schemaVersion: 1;
   manifest: KnowledgeRecord;
   chunks: ExtractionChunk[];
   omittedChunks: number;
   candidateSchema: 'knowledge-proposal-v1';
-  proposal: KnowledgeProposal | null;
+  proposal: SourceProposal | null;
 }
 
 /** CSV parser retains quoted commas/newlines and rejects malformed/ragged rows. */
@@ -144,7 +145,7 @@ export async function ingestSource(store: KnowledgeStore, locator: string, optio
   const unchanged = previous?.kind === 'source' && previous.payload.contentHash === contentHash && previous.payload.parser === normalized.parser && hash(previous.payload.metadata ?? null) === hash(normalized.metadata ?? null) && hash(previous.payload.repository ?? null) === hash(options.repository ?? null) && previous.status === 'active';
   const manifest = unchanged ? previous : seal({ ...recordBase(store.config.projectId, sourceId), revision: (previous?.revision ?? 0) + 1, kind: 'source', payload: { sourceType: normalized.sourceType, locator: safeLocator, ...(bytes ? { originalHash: hash(bytes) } : {}), contentHash, parser: normalized.parser, unitCount: normalized.unitCount, warnings: normalized.warnings, ...(normalized.metadata ? { metadata: normalized.metadata } : {}), ...(options.repository ? { repository: options.repository } : {}) } });
   const { versionHash: _, ...sourceRecord } = manifest;
-  const proposal: KnowledgeProposal = { schemaVersion: 1, projectId: store.config.projectId, idempotencyKey: 'ingest-' + hash({ sourceId, contentHash, sequence: snapshot.sequence }), expectedSequence: snapshot.sequence, sourceVersions: [manifest.versionHash], records: [sourceRecord], sources: { [contentHash]: normalized.content }, coverage: [{ sourceId, expectedUnits: normalized.unitCount, coveredUnits: normalized.unitCount, omittedUnits: 0 }] };
+  const proposal: SourceProposal = { schemaVersion: 1, projectId: store.config.projectId, idempotencyKey: 'ingest-' + hash({ sourceId, contentHash, sequence: snapshot.sequence }), expectedSequence: snapshot.sequence, sourceVersions: [manifest.versionHash], records: [sourceRecord], sources: { [contentHash]: normalized.content }, coverage: [{ sourceId, expectedUnits: normalized.unitCount, coveredUnits: normalized.unitCount, omittedUnits: 0 }] };
   const chunks = extractionChunks(manifest, normalized.content), selected: ExtractionChunk[] = [];
   const budget = options.maxPacketTokens ?? 2000;
   if (!Number.isInteger(budget) || budget < 1) throw new KnowledgeError('INVALID_INPUT', 'Invalid extraction packet budget');
@@ -154,7 +155,7 @@ export async function ingestSource(store: KnowledgeStore, locator: string, optio
 }
 
 /** Git's own tracked-file list preserves ignore rules and revision identity. */
-export async function ingestRepository(store: KnowledgeStore, root: string, options: IngestOptions = {}): Promise<{ revision: string; packets: IngestionPacket[]; excluded: number; proposal: KnowledgeProposal | null }> {
+export async function ingestRepository(store: KnowledgeStore, root: string, options: IngestOptions = {}): Promise<{ revision: string; packets: IngestionPacket[]; excluded: number; proposal: SourceProposal | null }> {
   const dir = realpathSync(root);
   let files: string[], revision: string;
   try {
@@ -172,7 +173,7 @@ export async function ingestRepository(store: KnowledgeStore, root: string, opti
     catch (e) { if (e instanceof KnowledgeError && ['CAPABILITY_UNAVAILABLE', 'SECRET_REJECTED'].includes(e.code)) { excluded++; continue; } throw e; }
   }
   const candidates = packets.flatMap(p => p.proposal ? [p.proposal] : []), snapshot = store.snapshot();
-  const proposal: KnowledgeProposal | null = candidates.length ? { schemaVersion: 1, projectId: store.config.projectId, expectedSequence: snapshot.sequence, idempotencyKey: 'repo-' + hash(candidates), records: candidates.flatMap(c => c.records), sources: Object.assign({}, ...candidates.map(c => c.sources)) as Record<string, string>, sourceVersions: candidates.flatMap(c => c.sourceVersions), coverage: candidates.flatMap(c => c.coverage) } : null;
+  const proposal: SourceProposal | null = candidates.length ? { schemaVersion: 1, projectId: store.config.projectId, expectedSequence: snapshot.sequence, idempotencyKey: 'repo-' + hash(candidates), records: candidates.flatMap(c => c.records), sources: Object.assign({}, ...candidates.map(c => c.sources)) as Record<string, string>, sourceVersions: candidates.flatMap(c => c.sourceVersions), coverage: candidates.flatMap(c => c.coverage) } : null;
   // Share one disclosure budget across the repository, rather than multiplying it by file count.
   let remaining = options.maxPacketTokens ?? 2000;
   for (const packet of packets) {

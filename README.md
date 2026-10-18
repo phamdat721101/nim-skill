@@ -8,7 +8,7 @@ Local-first harness tools for reliable agent work.
 - Preserve useful memory and compact noisy logs.
 - Keep a workspace ready for the next agent.
 
-**Status:** 21 primitives are shipped and installable, including `nim-auditor` and `nim-memory`. `nim-memory` adds durable file-backed knowledge alongside the existing verification cache: cited ingestion, semantic/episodic/procedural recall, approved procedure reuse, and portable context handoffs. `nim-throttle` is implemented and CLI-usable; its install manifest is not shipped yet.
+**Status:** 21 primitives are shipped and installable, including `nim-auditor` and `nim-memory`. `nim-memory` adds durable file-backed knowledge alongside the existing verification cache: cited ingestion, semantic/episodic/procedural recall, approved procedure reuse, and portable context handoffs. Opt-in graph memory adds pinned evidence paths, provisional lesson extraction through explicit host adapters, scoped advisory recall, and reuse outcome records; see the [memory workflow](skills/nim-memory/SKILL.md). `nim-throttle` is implemented and CLI-usable; its install manifest is not shipped yet.
 
 ## Start here
 

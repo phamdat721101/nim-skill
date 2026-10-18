@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { knowledgeConfigSchema, proposalSchema, receiptSchema, storedRecordSchema } from '../src/knowledge/schema.js';
+import { graphQuerySchema, hydrateRecordsSchema } from '../src/knowledge/graph.js';
+import { recallLessonsSchema, learnSchema } from '../src/knowledge/learning.js';
 
 export function jsonSchema(schema: z.ZodTypeAny): Record<string, unknown> {
   const d = schema._def;
@@ -43,7 +45,7 @@ export function jsonSchema(schema: z.ZodTypeAny): Record<string, unknown> {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  for (const [name, schema] of [['knowledge-config', knowledgeConfigSchema], ['knowledge-proposal', proposalSchema], ['knowledge-record', storedRecordSchema], ['knowledge-receipt', receiptSchema]] as const) {
+  for (const [name, schema] of [['knowledge-config', knowledgeConfigSchema], ['knowledge-proposal', proposalSchema], ['knowledge-record', storedRecordSchema], ['knowledge-receipt', receiptSchema], ['knowledge-graph-query', graphQuerySchema], ['knowledge-hydrate-records', hydrateRecordsSchema], ['knowledge-recall-lessons', recallLessonsSchema], ['knowledge-learn', learnSchema]] as const) {
     writeFileSync(new URL(`../schema/${name}.json`, import.meta.url), JSON.stringify({ $schema: 'http://json-schema.org/draft-07/schema#', title: name, ...jsonSchema(schema) }, null, 2) + '\n');
   }
 }

@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "knowledge-graph-query",
+  "type": "object",
+  "properties": {
+    "origins": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$"
+      },
+      "minItems": 1,
+      "maxItems": 10
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "supports",
+          "contradicts",
+          "supersedes",
+          "related"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 4,
+      "default": [
+        "supports",
+        "contradicts",
+        "supersedes",
+        "related"
+      ]
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "outgoing",
+        "incoming",
+        "both"
+      ],
+      "default": "outgoing"
+    },
+    "maxDepth": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "maxNodes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "maxEdges": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
+    },
+    "budget": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8000
+    },
+    "includeProvisional": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "origins"
+  ],
+  "additionalProperties": false
+}

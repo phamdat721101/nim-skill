@@ -16,6 +16,9 @@ Immutable local transaction bundles and receipts; source normalization; cited pr
 semantic/episodic/procedural records; BM25 and optional file-vector recall; stable context
 prefixes; research/handoff adapters; reflection, provisional corrections, and procedure
 drafting; legacy-log import; published schemas and installable skill discovery.
+Opt-in graph/learning adds v2 lesson and reuse records, pinned evidence edges,
+bounded traversal, exact-version hydration, explicit host synthesis and scoped
+advisory recall. Contracts: `docs/prd/graph-memory-implementation.md`.
 
 ## Non-goals
 
@@ -65,6 +68,9 @@ Enable `harness.knowledge` per project. Absent/false leaves the helper and episo
 disabled. Existing memory/session/lesson stores are never migrated or deleted. Import is
 explicit and idempotent. Roll back by disabling knowledge; retained bundles remain intact.
 The feature ships through the existing npm package and skill installer; no new binary.
+Enable `knowledge.graph` and `knowledge.learning` together for learning. After v2
+writes keep the new reader even with features disabled; older binaries require a
+separate v1 backup. Existing v1 bundles are never rewritten.
 
 ## Environment contract
 
@@ -77,3 +83,5 @@ through the library. Local verification contract: `.nim/deliver/memory-contract.
 Local build/test/package evidence is recorded under `.nim/deliver/`. This is reproducible
 local acceptance evidence, not production deployment or independent client sign-off.
 Detailed interfaces and methodology: `docs/prd/memory-layer-implementation.md`.
+
+Graph extension acceptance evidence: `.nim/deliver/graph-implementation/`.
