@@ -111,13 +111,19 @@ export function installSkill(name: string, dir: string, root: string = PKG_ROOT,
 
 export type HookHost = keyof typeof HOST_DIRS;
 
+/** Per-tool hooks fire only for tools that change files or run commands. An
+ * empty matcher matches every tool, so each Read/Grep would spawn the CLI.
+ * Claude Code names are documented; Codex reports shell as `Bash` and edits
+ * as `apply_patch`. Kiro keeps `*` until its built-in tool IDs are verified. */
+export const TOOL_MATCHERS = { claude: 'Write|Edit|MultiEdit|NotebookEdit|Bash', codex: 'Bash|apply_patch' } as const;
+
 /** Native config path and events used by the default profile. Kept data-only so
  * tests can assert exact host contracts without touching a real home directory. */
 export function lifecycleRegistration(host: HookHost, command = `node ${join(PKG_ROOT, 'dist', 'cli.js')} hooks dispatch`): { path: string; config: Record<string, unknown> } {
   const root = homedir();
   const event = (name: string) => `${command} --host ${host} --event ${name} --stdin`;
   if (host === 'kiro') return { path: join(root, '.kiro', 'hooks', 'nim-skill.json'), config: { version: 'v1', hooks: [{ name: 'nim-skill-start', trigger: 'AgentSpawn', action: { type: 'command', command: event('start') } }, { name: 'nim-skill-pre-tool', trigger: 'PreToolUse', matcher: '*', action: { type: 'command', command: event('pre-tool') } }, { name: 'nim-skill-post-tool', trigger: 'PostToolUse', matcher: '*', action: { type: 'command', command: event('post-tool') } }, { name: 'nim-skill-end', trigger: 'AgentStop', action: { type: 'command', command: event('end') } }] } };
-  const native = host === 'cursor' ? { sessionStart: [{ command: event('start') }], preToolUse: [{ command: event('pre-tool'), failClosed: true }], postToolUse: [{ command: event('post-tool') }], sessionEnd: [{ command: event('end') }] } : host === 'codex' ? { SessionStart: [{ matcher: '', hooks: [{ type: 'command', command: event('start') }] }], PreToolUse: [{ matcher: '', hooks: [{ type: 'command', command: event('pre-tool') }] }], PostToolUse: [{ matcher: '', hooks: [{ type: 'command', command: event('post-tool') }] }], SessionEnd: [{ matcher: '', hooks: [{ type: 'command', command: event('end') }] }] } : { SessionStart: [{ matcher: '', hooks: [{ type: 'command', command: event('start') }] }], PreToolUse: [{ matcher: '', hooks: [{ type: 'command', command: event('pre-tool') }] }], PostToolUseFailure: [{ matcher: '', hooks: [{ type: 'command', command: event('post-tool') }] }], SessionEnd: [{ matcher: '', hooks: [{ type: 'command', command: event('end') }] }] };
+  const native = host === 'cursor' ? { sessionStart: [{ command: event('start') }], preToolUse: [{ command: event('pre-tool'), failClosed: true }], postToolUse: [{ command: event('post-tool') }], sessionEnd: [{ command: event('end') }] } : host === 'codex' ? { SessionStart: [{ matcher: '', hooks: [{ type: 'command', command: event('start') }] }], PreToolUse: [{ matcher: TOOL_MATCHERS.codex, hooks: [{ type: 'command', command: event('pre-tool') }] }], PostToolUse: [{ matcher: TOOL_MATCHERS.codex, hooks: [{ type: 'command', command: event('post-tool') }] }], SessionEnd: [{ matcher: '', hooks: [{ type: 'command', command: event('end') }] }] } : { SessionStart: [{ matcher: '', hooks: [{ type: 'command', command: event('start') }] }], PreToolUse: [{ matcher: TOOL_MATCHERS.claude, hooks: [{ type: 'command', command: event('pre-tool') }] }], PostToolUseFailure: [{ matcher: '', hooks: [{ type: 'command', command: event('post-tool') }] }], SessionEnd: [{ matcher: '', hooks: [{ type: 'command', command: event('end') }] }] };
   const file = host === 'cursor' ? join(root, '.cursor', 'hooks.json') : join(root, `.${host}`, 'hooks.json');
   return { path: file, config: { description: 'nim-skill default lifecycle hooks', hooks: native } };
 }

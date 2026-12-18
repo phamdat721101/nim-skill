@@ -107,6 +107,15 @@ describe('default lifecycle registrations', () => {
     }
   });
 
+  it('scopes per-tool hooks to mutating tools instead of an empty match-all matcher', () => {
+    const claude = lifecycleRegistration('claude').config.hooks as Record<string, Array<{ matcher: string }>>;
+    expect(claude.PreToolUse[0].matcher).toBe('Write|Edit|MultiEdit|NotebookEdit|Bash');
+    expect(new RegExp(`^(?:${claude.PreToolUse[0].matcher})$`).test('Read')).toBe(false);
+    const codex = lifecycleRegistration('codex').config.hooks as Record<string, Array<{ matcher: string }>>;
+    expect(codex.PreToolUse[0].matcher).toBe('Bash|apply_patch');
+    expect(codex.PostToolUse[0].matcher).toBe('Bash|apply_patch');
+  });
+
   it('uses its own packaged CLI path by default rather than PATH lookup', () => {
     expect(JSON.stringify(lifecycleRegistration('codex').config)).toContain('dist/cli.js hooks dispatch');
   });
