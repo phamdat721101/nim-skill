@@ -1,16 +1,37 @@
 #!/usr/bin/env node
-// clay-guard: static checks on an exported Clay workflow JSON, run before an agent ships it.
-// Zero dependencies, no network. Field names come from clay-run/agent-plugins issue repros
-// (#18, #19, #21); the export shape is not documented, so the walk is shape-tolerant.
+// clay-guard: static checks on a Clay workflow, run before an agent ships it.
+// Zero dependencies. Field names verified against a live workspace with clay CLI 1.33.0
+// (2026-12-21): pins live in node.inputSchema.properties.<input>.{sourceNodeId, sourcePath};
+// agent nodes carry agentModel and outputSchema. `graph get --mode full` omits inputSchema,
+// so --workflow reads every node with `clay workflows nodes get`.
 //
-//   node check-workflow.mjs workflow.json [--strict]
+//   node check-workflow.mjs workflow.json [--strict]       check a saved JSON document
+//   node check-workflow.mjs --workflow wf_… [--strict]     read it live through the clay CLI
 //   exit 0 = no errors (warnings allowed unless --strict) · 1 = errors · 2 = usage
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
-const [file, ...flags] = process.argv.slice(2);
-if (!file) { process.stderr.write('usage: check-workflow.mjs <workflow.json> [--strict]\n'); process.exit(2); }
+const args = process.argv.slice(2);
+const flags = args.filter((a) => a === '--strict');
+const workflowAt = args.indexOf('--workflow');
+const file = workflowAt === -1 ? args.find((a) => !a.startsWith('--')) : undefined;
+if (workflowAt === -1 && !file) { process.stderr.write('usage: check-workflow.mjs <workflow.json> | --workflow <wf_id> [--strict]\n'); process.exit(2); }
+
+/** Read a workflow live: the graph lists node ids; each node's inputs need a separate read. */
+function readLive(workflowId) {
+  const clay = (...a) => JSON.parse(execFileSync('clay', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
+  const graph = clay('workflows', 'graph', 'get', workflowId, '--mode', 'full');
+  const ids = (graph.nodes ?? graph.summary?.nodes ?? []).map((n) => n.id);
+  return { workflowId, nodes: ids.map((id) => clay('workflows', 'nodes', 'get', workflowId, id).node) };
+}
+
 let doc;
-try { doc = JSON.parse(readFileSync(file, 'utf8')); } catch (error) { process.stderr.write(`clay-guard: cannot read ${file}: ${error.message}\n`); process.exit(2); }
+try {
+  doc = workflowAt !== -1 ? readLive(args[workflowAt + 1]) : JSON.parse(readFileSync(file, 'utf8'));
+} catch (error) {
+  process.stderr.write(`clay-guard: cannot read ${workflowAt !== -1 ? `workflow ${args[workflowAt + 1]}` : file}: ${(error.stderr || error.message).toString().trim()}\n`);
+  process.exit(2);
+}
 
 /** Visit every object in the document with its JSON path. */
 function walk(value, path, visit) {
@@ -30,6 +51,9 @@ walk(doc, '$', (obj, path) => {
   }
   if (typeof obj.sourcePath === 'string' && obj.sourcePath.startsWith('$.toolResult')) {
     findings.push({ level: 'error', issue: '#19', path, message: `sourcePath "${obj.sourcePath}" uses $.toolResult; runs deliver tool output at $.result, so this resolves undefined` });
+  }
+  if (/\.inputSchema\.properties\.[^.[\]]+$/.test(path) && obj.sourceNodeId === undefined) {
+    findings.push({ level: 'warn', issue: '#21', path, message: 'input has no sourceNodeId; deleting an upstream node silently drops its pins, so check this input is meant to be unwired' });
   }
   if (typeof obj.agentModel === 'string' && /claude|anthropic/i.test(obj.agentModel) && obj.outputSchema) {
     findings.push({ level: 'warn', issue: '#18', path, message: `agentModel "${obj.agentModel}" with outputSchema has failed on every run and still billed credits per attempt; re-check before running` });

@@ -1,0 +1,40 @@
+{
+  "source": "clay CLI 1.33.0 graph get --mode full + nodes get, test workspace, 2026-12-21; state after the upstream node was deleted",
+  "workflowId": "wf_0tqeatkP7XAWES7dkjr",
+  "nodes": [
+    {
+      "name": "Use domain",
+      "nodeType": "code",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          }
+        }
+      },
+      "incomingEdges": [],
+      "outgoingEdges": [],
+      "id": "wfn_0tqeau9oCHj5QMfYXE4"
+    },
+    {
+      "name": "Qualify",
+      "nodeType": "agent",
+      "outputSchema": {
+        "pass": {
+          "type": "boolean",
+          "description": "qualified"
+        }
+      },
+      "agentClaygentId": "c_0tqeaweupVe7mueUmp9",
+      "agentName": "nim-clay-guard-shape-test-agent",
+      "agentVersion": "current",
+      "agentPrompt": "",
+      "agentModel": "claude-haiku-4-5",
+      "agentInternetSearchEnabled": true,
+      "incomingEdges": [],
+      "outgoingEdges": [],
+      "id": "wfn_0tqeavlyGgKkdyxyexs"
+    }
+  ]
+}

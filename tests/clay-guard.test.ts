@@ -39,6 +39,14 @@ describe('clay-guard check-workflow.mjs', () => {
     expect(check('clean-workflow.json', '--strict').status).toBe(0);
   });
 
+  it('warns on the input a real Clay delete left unwired (#21 as of CLI 1.33.0), and fails it under --strict', () => {
+    const result = check('live-export-2026-12-21.json');
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('WARN #21');
+    expect(result.stdout).toContain('inputSchema.properties.domain');
+    expect(check('live-export-2026-12-21.json', '--strict').status).toBe(1);
+  });
+
   it('exits 2 on a missing file', () => {
     expect(check('does-not-exist.json').status).toBe(2);
   });
