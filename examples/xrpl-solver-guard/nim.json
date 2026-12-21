@@ -1,0 +1,8 @@
+{
+  "hooks": {
+    "enabled": true,
+    "memoryFiles": [".nim/agent-support-log.md", ".nim/lessons.jsonl"],
+    "search": { "topK": 3, "maxTokens": 1500 },
+    "auditor": { "enabled": true, "threshold": 4, "mode": "strict", "store": ".nim/auditor" }
+  }
+}
