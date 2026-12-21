@@ -127,6 +127,10 @@ nim-skill workspace handoff --goal "..." --output "..." --next "..."
 
 ## Hosts
 
+Via [skills.sh](https://skills.sh) (manifests only, every agent it supports):
+`npx skills add phamdat721101/nim-skill --full-depth -g -a '*' -s '*'`. Skills that run commands need the CLI
+too: `npm install -g github:phamdat721101/nim-skill`, then `nim-skill install` to add the lifecycle hooks.
+
 Installable into any SKILL.md-reading agent host. `install` auto-detects your hosts
 (`~/.claude`, `~/.kiro`, `~/.cursor`, `~/.codex`) and copies all skills into each:
 

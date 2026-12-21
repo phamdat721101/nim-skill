@@ -19,6 +19,15 @@ npx github:phamdat721101/nim-skill install
 # Manifest-only rollback: npx github:phamdat721101/nim-skill install --no-hooks
 ```
 
+Or with [skills.sh](https://skills.sh), which reaches every agent it supports. `--full-depth` is required because the root
+`SKILL.md` would otherwise hide the 23 primitives under `skills/`:
+
+```bash
+npx skills add phamdat721101/nim-skill --full-depth -g -a '*' -s '*'   # manifests for every agent
+npm install -g github:phamdat721101/nim-skill                           # CLI used by the skills (nim-skill, harness)
+nim-skill install                                                      # optional: lifecycle hooks
+```
+
 Create an agent-ready project workspace:
 
 ```bash

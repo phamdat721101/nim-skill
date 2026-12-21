@@ -1,6 +1,9 @@
 ---
 name: nim-architect
-description: Local-first TypeScript system architecture review and design: grounding, Design Twice sketches, AST depth scoring, red-flag audits, durable decisions, and delivery compilation.
+description: |
+  Local-first TypeScript system architecture review and design: grounding,
+  Design Twice sketches, AST depth scoring, red-flag audits, durable
+  decisions, and delivery compilation.
 version: 0.18.0
 ---
 

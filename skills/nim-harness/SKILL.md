@@ -20,6 +20,9 @@ install: npx github:phamdat721101/nim-skill add nim-harness
 Model proposes → harness executes async → deterministic gate commits → receipt proves it.
 Local-first: no outbound network, no new dependencies. Off unless `nim.json` has a `harnessd` block.
 
+**Setup check (agent):** if `command -v harness` fails, the skill was installed without its CLI (e.g. via
+`npx skills add`). Install it once with `npm install -g github:phamdat721101/nim-skill`, then run `harness init`.
+
 ## The loop (one bash line each)
 
 ```bash

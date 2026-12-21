@@ -103,6 +103,16 @@ describe('installSkill', () => {
       .sort();
     expect([...PRIMITIVES].sort()).toEqual(onDisk);
   });
+
+  it('every SKILL.md frontmatter is valid for strict YAML loaders (skills.sh, agent hosts)', () => {
+    const files = [join(PKG_ROOT, 'SKILL.md'), ...PRIMITIVES.map((p) => join(PKG_ROOT, 'skills', p, 'SKILL.md'))];
+    for (const file of files) {
+      const front = readFileSync(file, 'utf8').split('\n---')[0]!;
+      // An unquoted plain scalar containing ": " or " #" is invalid YAML; such skills are silently skipped.
+      const bad = front.split('\n').filter((l) => /^[a-z_]+: (?![|>"'])/.test(l) && /: .*(: | #)/.test(l));
+      expect(bad, file).toEqual([]);
+    }
+  });
 });
 
 describe('default lifecycle registrations', () => {

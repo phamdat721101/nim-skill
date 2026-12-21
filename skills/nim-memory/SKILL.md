@@ -1,6 +1,9 @@
 ---
 name: nim-memory
-description: File-backed agent knowledge: cited ingestion, validated commits, semantic/episodic/procedural retrieval, and approved skill reuse. Local-first; no SQL.
+description: |
+  File-backed agent knowledge: cited ingestion, validated commits,
+  semantic/episodic/procedural retrieval, and approved skill reuse.
+  Local-first; no SQL.
 version: 0.18.0
 tier: primitive
 parent: nim-skill
