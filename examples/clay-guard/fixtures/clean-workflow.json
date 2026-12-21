@@ -1,0 +1,11 @@
+{
+  "name": "persona-qualify",
+  "nodes": [
+    { "id": "n_search", "type": "tool", "tool": "find-people" },
+    { "id": "n_qualify", "type": "agent", "agentModel": "gpt-5.4-nano",
+      "outputSchema": { "type": "object", "properties": { "pass": { "type": "boolean" } } },
+      "inputs": [ { "name": "person", "sourceNodeId": "n_search", "sourcePath": "$.result.people[0]" } ] },
+    { "id": "n_write", "type": "tool", "tool": "write-row",
+      "inputs": [ { "name": "verdict", "sourceNodeId": "n_qualify", "sourcePath": "$.result.pass" } ] }
+  ]
+}

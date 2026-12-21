@@ -3,6 +3,12 @@
 All notable changes to `nim-skill`. Format loosely follows Keep-a-Changelog;
 every layer is additive + config-gated (absent/`false` ⇒ byte-identical bare run).
 
+## [Unreleased]
+
+### Added
+
+- **`examples/clay-guard`**: a recipe for agents that drive Clay through its agent plugin. It ships a hooks profile with the strict auditor, so the 4th identical failing `clay` call in a session is denied, which caps billed retries at 3. It also ships five seed lessons from clay-run/agent-plugins issues #18–#21 and #23, and `check-workflow.mjs`, a zero-dependency check that fails exported workflows with dangling `sourceNodeId` pins or `$.toolResult` source paths. Covered by `tests/clay-guard.test.ts`. No network and no new dependencies.
+
 ## [0.19.1] — 2026-12-21 · hooks no-op without nim.json
 
 ### Fixed
