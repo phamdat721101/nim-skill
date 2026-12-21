@@ -21,3 +21,4 @@ docs/prd/*
 .nim-memory/
 *.jsonl
 .gstack/
+!examples/**/*.seed.jsonl
