@@ -479,6 +479,9 @@ hooksCmd
     }
     let payload: Record<string, unknown> = {};
     try { if (opts.stdin) payload = await readHookInputFromStdin(); } catch (error) { process.stderr.write(`${(error as Error).message}\n`); process.exitCode = 1; return; }
+    // No nim.json means this repo never opted in: allow silently, inject nothing, write nothing.
+    // A nim.json without a `hooks` block still opts in and gets the default profile.
+    if (!existsSync(resolve(process.cwd(), 'nim.json'))) { process.exitCode = 0; return; }
     const cfg = loadHooksJson() ?? DEFAULT_HOOKS;
     const result = dispatchHook(opts.host as HookHost, opts.event as HookEvent, payload, cfg);
     if (result.output) process.stdout.write(`${JSON.stringify(result.output)}\n`);

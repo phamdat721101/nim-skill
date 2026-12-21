@@ -3,6 +3,12 @@
 All notable changes to `nim-skill`. Format loosely follows Keep-a-Changelog;
 every layer is additive + config-gated (absent/`false` ⇒ byte-identical bare run).
 
+## [Unreleased] — fixes after 0.19.0
+
+### Fixed
+
+- **`hooks dispatch` is now a silent no-op in a repo without `nim.json`.** Before this fix it fell back to the default profile there: it injected the nim-skill prompt at every session start and wrote `.nim/auditor/` into repos that had never opted in. That contradicted the "missing config remains a no-op" promise below. A `nim.json` without a `hooks` block still opts the repo in with the default profile, so existing workspaces are unaffected. Covered by `tests/e2e/hooks-cli.test.ts`.
+
 ## [0.19.0] — nim-harness: unified async harness API (PRD 31)
 
 ### Added
