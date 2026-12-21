@@ -1,9 +1,10 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { rmSync, existsSync, readFileSync } from 'node:fs';
+import { rmSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   PRIMITIVES,
   UMBRELLA,
+  PKG_ROOT,
   resolveHostDir,
   resolveTargetDirs,
   detectHostDirs,
@@ -92,6 +93,15 @@ describe('installSkill', () => {
       const dest = installSkill(p, TMP);
       expect(readFileSync(join(dest, 'SKILL.md'), 'utf8')).toMatch(new RegExp(`name: ${p}`));
     }
+  });
+
+  it('PRIMITIVES stays in sync with every skill folder on disk (catches a missing-array-entry drift class)', () => {
+    const skillsRoot = join(PKG_ROOT, 'skills');
+    const onDisk = readdirSync(skillsRoot, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+    expect([...PRIMITIVES].sort()).toEqual(onDisk);
   });
 });
 

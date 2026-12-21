@@ -331,6 +331,8 @@ const nimJsonSchema = z.object({
   workrule: workruleSchema.optional(),
   globalmem: globalmemSchema.optional(),
   hooks: hooksSchema.optional(),
+  /** nim-harness (PRD 31): validated by src/jobs/schema.ts resolveHarnessdConfig; absent ⇒ feature off. */
+  harnessd: z.unknown().optional(),
 });
 
 /** Absent means no lifecycle integration for an existing project. */
@@ -822,6 +824,13 @@ export function loadGlobalMemJson(cwd: string = process.cwd()): unknown {
   const file = resolve(cwd, 'nim.json');
   if (!existsSync(file)) return {};
   return nimJsonSchema.parse(JSON.parse(readFileSync(file, 'utf8')) as unknown).globalmem ?? {};
+}
+
+/** Load the raw `harnessd` block (nim-harness). Absent nim.json or block ⇒ undefined (feature off). */
+export function loadHarnessdJson(cwd: string = process.cwd()): unknown {
+  const file = resolve(cwd, 'nim.json');
+  if (!existsSync(file)) return undefined;
+  return nimJsonSchema.parse(JSON.parse(readFileSync(file, 'utf8')) as unknown).harnessd;
 }
 
 export function resolveGlobalMemConfig(input: unknown = {}): ResolvedGlobalMemConfig {

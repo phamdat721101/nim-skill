@@ -10,6 +10,9 @@ docs/features/*
 docs/prd/*
 !docs/prd/memory-layer-implementation.md
 !docs/prd/graph-memory-implementation.md
+!docs/prd/31-master-prd-v20-nim-harness-async-api.md
+!docs/prd/31-tasks-nim-harness.md
+!docs/features/nim-harness-map.md
 *.log
 .DS_Store
 .env

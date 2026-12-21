@@ -41,3 +41,12 @@ export function redactSecrets<T>(value: T): T {
 export function redactSecretText(text: string): string {
   return text.replace(RAW_SECRET, '$1[REDACTED]');
 }
+
+/**
+ * Remove secret values while breaking the key/value shape, so the result is
+ * accepted by stores that reject any secret-shaped text (knowledge memory):
+ * `ERR_TOKEN_REFRESH: abc def` → `ERR_TOKEN_REFRESH [value removed] def`.
+ */
+export function stripSecretValues(text: string): string {
+  return text.replace(RAW_SECRET, (_m, key: string) => `${key.replace(/\s*[:=]\s*$/, '')} [value removed]`);
+}

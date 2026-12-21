@@ -4,7 +4,7 @@
  * Each primitive is also exported standalone.
  */
 
-export const VERSION = '0.18.0';
+export const VERSION = '0.19.0';
 
 // Core
 export { runHarnessed, HarnessExecutionError } from './harness/runtime.js';
@@ -137,3 +137,25 @@ export {
   type ModuleDepthReport,
   type RedFlagViolation,
 } from './architect/index.js';
+
+// v0.19 nim-harness — async, gated, resumable job API (PRD 31). Engine + daemon; CLI: `harness`.
+export { HarnessEngine, engineFor, graduationCandidates, type SubmitHandle } from './jobs/engine.js';
+export {
+  HarnessError,
+  batchSpecSchema,
+  jobSpecSchema,
+  jobStateSchema,
+  jobReceiptSchema,
+  harnessdConfigSchema,
+  resolveHarnessdConfig,
+  parseBatchSpec,
+  validateDag,
+  type BatchSpec,
+  type JobSpec,
+  type JobState,
+  type JobReceipt,
+  type HarnessdConfig,
+} from './jobs/schema.js';
+export { verifyReceipt } from './jobs/gate.js';
+export { assembleTurnContext } from './knowledge/turn-context.js';
+export { startDaemon, defaultSocketPath } from './harnessd/server.js';

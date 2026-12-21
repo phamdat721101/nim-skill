@@ -3,6 +3,23 @@
 All notable changes to `nim-skill`. Format loosely follows Keep-a-Changelog;
 every layer is additive + config-gated (absent/`false` ⇒ byte-identical bare run).
 
+## [0.19.0] — nim-harness: unified async harness API (PRD 31)
+
+### Added
+
+- **`nim-harness`** — `harness <verb>` (also `nim-skill harness <verb>`): `init`, `run --async --dag|--cmd`, `status [--wait]`, `tail`, `commit`, `revalidate`, `merge [--prune]`, `export`, `ctx`, `memory consolidate|ingest`, `events`, `serve`, `doctor`. One JSON line per call; exit 0 ok · 1 blocked/failed · 2 usage/config.
+- **Job engine (`src/jobs/`)** — file-backed resumable catalog under `.nim/harness/`, DAG scheduler with concurrency, dependency blocking, batch cost/duration pause, one transient retry, and automatic takeover of a dead scheduler (orphaned process groups killed, finished jobs skipped). Each job runs in its own process group and, with `isolation: "git-worktree"`, its own worktree on `nim/<batch>/<job>`.
+- **Commit gate + receipts** — scope (untracked and renamed paths included), secret shapes, binaries, escaping symlinks, leaked host credential values, refusal, and verify commands (exit 0, run in the worktree) must all pass; commits run hook-free with a `Nim-Receipt` trailer, and receipts are hash-chained and bound to tree and parent.
+- **Merge queue** — sequential merges in an integration worktree with verify after each merge and rollback on conflict or failure; fast-forward only onto a clean checkout.
+- **`harnessd`** — optional local daemon on a short per-repo unix socket or `127.0.0.1:<port>`: 0600 bearer token, local Host only, JSON-only POST, SSE event stream; the CLI falls back in-process when no daemon answers.
+- **Job memory** — episodes per attempt; a fail→pass pair proposes a cited **provisional** lesson plus a pinned edge; `harness ctx` returns a ≤400-token `<context>` tail over a session-pinned prefix; `memory consolidate` drafts a SKILL.md from ≥5 verified jobs.
+
+### Changed
+
+- Shared `security/file-lock.ts` (`isPidAlive`, stale-lock takeover) now backs the knowledge store's writer recovery.
+- `npm test` runs in two passes. The spawn-heavy `tests/harness-engine.test.ts` and `tests/e2e/harness-cli.test.ts` now run serially after the rest. On macOS with Node v23.6, a tight `execFileSync` loop in one Node process held concurrently launched `node` processes at `_dyld_start` for more than 30 s. The control experiments are recorded in PRD 31. A shell loop at the same spawn rate did not cause it.
+- Version synced to 0.19.0 across `package.json`, root `SKILL.md` (was 0.17.0) and `clawhub.toml` (was 0.15.0).
+
 ## [Unreleased] — v0.17 default hooks, `nim-auditor`, `nim-throttle`, and `nim-deliver`
 
 ### Added

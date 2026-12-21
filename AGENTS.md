@@ -42,6 +42,7 @@ Pipeline (each layer config-gated; disabled ⇒ byte-identical to a bare run):
 - `src/lessons/` — v0.5 nim-lessons: auto-captured, queryable error/lesson log (`ctx.lessons` helper + CLI hook-native path).
 - `src/workrule/` — v0.6 nim-workrule: the 6-rule self-check checklist + `.nim/agent-support-log.md` tracked-memory log (CLI-only, no `ctx` helper — a session-boundary self-check, same category as `nim-baseline`).
 - `src/logcompact/` — v0.9 nim-logcompact: compresses raw subprocess/tool output before it reaches an agent's context (`ctx.logCompact` helper + `cli.run --logcompact`; cap/errors-only/incremental strategies).
+- `src/jobs/` + `src/harnessd/` — v0.19 nim-harness: async job engine (catalog, DAG scheduler, process-group worker, worktree isolation, commit gate + receipts, merge queue, job memory) and the local daemon (unix socket/127.0.0.1, bearer token, SSE). CLI: `nim-skill harness <verb>` = `harness <verb>` (`src/cli/commands/harness.ts`); off unless `nim.json` has a `harnessd` block.
 - `src/hook-adapters/` — per-host `PreToolUse` decision-shape adapters (Claude Code / Kiro CLI) shared by `nim-workspace` and `nim-lessons`.
 - `src/serialize/` — U5b terminal-only token-optimized serialization (guardrailed).
 - `src/tokens.ts` — single shared approximate token estimator.

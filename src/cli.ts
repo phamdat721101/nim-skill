@@ -45,6 +45,7 @@ import { createMemoryHelper, verifyKey } from './memory/index.js';
 import { createLogCompactHelper } from './logcompact/index.js';
 import { registerSearchCommands } from './search/cli.js';
 import { registerMemoryCommands } from './knowledge/cli.js';
+import { registerHarnessVerbs } from './cli/commands/harness.js';
 import { createCompactor, validateCompactionOutput } from './compact/index.js';
 import { createGlobalMemoryAuditor } from './globalmem/index.js';
 import { DEFAULT_HOOKS } from './hooks/default-profile.js';
@@ -177,6 +178,7 @@ program
 });
 
 registerSearchCommands(program);
+registerHarnessVerbs(program.command('harness').description('nim-harness: async, gated, resumable agent job API (PRD 31). Also installed as the `harness` bin.'));
 
 const compactCmd = program.command('compact').description('Validate and write a separate, curated memory-distillation artifact.');
 compactCmd

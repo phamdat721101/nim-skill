@@ -367,6 +367,7 @@ workflow and verification commands.
 | `nim-compact` | Strict candidate validation and separate distilled-memory artifacts; source logs remain immutable. |
 | `nim-globalmem` | Read-only hash audit for drift across declared local memory copies. |
 | `nim-memory` | Durable local-file knowledge, grounded ingestion, bounded recall, and approved procedures. See [workflow](skills/nim-memory/SKILL.md). |
+| `nim-harness` | One-bash-line async job API (`harness run --async → status → commit → merge`): resumable DAGs in git worktrees, a deterministic commit gate with hash-chained receipts, and an optional local `harnessd` daemon. See [workflow](skills/nim-harness/SKILL.md). |
 
 `ctx.memory` is a harness helper, not a separate installable skill. Enable it for
 the local verify-result cache and episodic priors shown in the configuration example.

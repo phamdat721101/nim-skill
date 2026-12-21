@@ -3,6 +3,7 @@ import { hostname } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { redactSecretText } from '../security/secrets.js';
+import { isPidAlive } from '../security/file-lock.js';
 import { assertCitation, canonical, hash, KnowledgeError, proposalSchema, proposedRecordSchema, receiptSchema, seal, skillHeader, type CommitReceipt, type KnowledgeProposal, type KnowledgeRecord, type ProposedRecord, type ResolvedKnowledgeConfig } from './schema.js';
 import { validateGraphRecords } from './validation.js';
 
@@ -237,8 +238,7 @@ export class KnowledgeStore {
       if (!existsSync(ownerPath)) throw new KnowledgeError('LOCKED', 'Legacy lock has no owner; confirm writer shutdown before manual cleanup');
       const owner = parseJson(ownerPath) as { pid?: number; host?: string };
       if (owner.host !== hostname() || !Number.isSafeInteger(owner.pid) || owner.pid! <= 0) throw new KnowledgeError('LOCKED', 'Lock owner cannot be safely established');
-      try { process.kill(owner.pid!, 0); throw new KnowledgeError('LOCKED', 'Writer is still alive'); }
-      catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ESRCH') throw e; }
+      if (isPidAlive(owner.pid!)) throw new KnowledgeError('LOCKED', 'Writer is still alive');
       rmSync(lock, { recursive: true }); lockReleased = true;
     }
     const staging = this.path('staging');

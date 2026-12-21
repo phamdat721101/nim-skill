@@ -1,6 +1,6 @@
 {
   "name": "nim-skill",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "Open, local-first, host-portable agent-harness toolkit. runHarnessed() + reliability primitives (guard, error-handler, monitor, enforcer) as drop-in skills. Enforce, don't instruct.",
   "keywords": ["agent", "skill", "harness", "reliability", "guardrails", "observability", "output-enforcer", "mcp", "claude-skill", "local-first"],
   "homepage": "https://github.com/phamdat721101/nim-skill",
@@ -17,7 +17,8 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "nim-skill": "./dist/cli.js"
+    "nim-skill": "./dist/cli.js",
+    "harness": "./dist/harness-cli.js"
   },
   "exports": {
     ".": "./dist/index.js",
@@ -28,7 +29,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsx watch src/cli.ts",
-    "test": "vitest run",
+    "test": "vitest run --exclude tests/harness-engine.test.ts --exclude tests/e2e/harness-cli.test.ts && vitest run --no-file-parallelism tests/harness-engine.test.ts tests/e2e/harness-cli.test.ts",
     "test:e2e": "vitest run tests/e2e",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",

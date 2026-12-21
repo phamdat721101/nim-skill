@@ -11,7 +11,7 @@ description: |
   approval gate on nim-guard with owner-profile learning), local memory search,
   safe distillation, and read-only global-memory drift checks. Composes 21
   installable primitives. Zero network on the default path. MIT.
-version: 0.17.0
+version: 0.19.0
 author: phamdat721101 (PhamDat / @nxNim9)
 license: MIT
 tier: meta
@@ -76,6 +76,7 @@ sub_skills:
   - skills/nim-globalmem
   - skills/nim-auditor
   - skills/nim-memory
+  - skills/nim-harness
 ---
 
 
