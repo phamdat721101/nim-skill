@@ -4,7 +4,7 @@
  * Each primitive is also exported standalone.
  */
 
-export const VERSION = '0.19.0';
+export const VERSION = '0.19.1';
 
 // Core
 export { runHarnessed, HarnessExecutionError } from './harness/runtime.js';

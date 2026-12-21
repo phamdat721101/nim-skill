@@ -3,7 +3,7 @@ name: nim-harness
 description: |
   One-bash-line async job API: run DAGs in git worktrees, poll compact status,
   gate commits (scope, secrets, verify exit 0) with receipts, merge, learn.
-version: 0.19.0
+version: 0.19.1
 author: phamdat721101 (PhamDat / @nxNim9)
 license: MIT
 tier: primitive

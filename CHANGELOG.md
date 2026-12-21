@@ -3,7 +3,7 @@
 All notable changes to `nim-skill`. Format loosely follows Keep-a-Changelog;
 every layer is additive + config-gated (absent/`false` ⇒ byte-identical bare run).
 
-## [Unreleased] — fixes after 0.19.0
+## [0.19.1] — 2026-12-21 · hooks no-op without nim.json
 
 ### Fixed
 
