@@ -15,7 +15,9 @@ when_to_use: |
   - Enforce a per-agent cost cap, rate limit, or tool allowlist.
   - Reject prompt-injection / agentjacking attempts.
   - Cap what a SINGLE task run may spend ($ or token-credits) or how long it may run.
-install: npx github:phamdat721101/nim-skill add nim-guard
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-guard"
+metadata:
+  internal: true
 ---
 
 # nim-guard

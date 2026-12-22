@@ -1,5 +1,5 @@
 ---
-name: nim-skill
+name: nim-toolkit
 description: |
   Local-first, host-portable agent-harness toolkit. Wrap any agent task in
   runHarnessed() to make it reliable: guarded (agentjacking + cost/rate/allowlist),
@@ -16,7 +16,7 @@ author: phamdat721101 (PhamDat / @nxNim9)
 license: MIT
 tier: meta
 homepage: https://github.com/phamdat721101/nim-skill
-install: npx github:phamdat721101/nim-skill install
+install: "clone the repo, run npm install && npm link in it, then: nim-skill install"
 when_to_use: |
   - Make an agent task reliable: verify output before ship, recover errors, guard inputs.
   - Cut token cost: context budget, verify/priors cache, provider prompt-caching (45–80% input-cost cut).
@@ -77,10 +77,12 @@ sub_skills:
   - skills/nim-auditor
   - skills/nim-memory
   - skills/nim-harness
+metadata:
+  internal: true
 ---
 
 
-# nim-skill
+# nim-toolkit
 
 The one function every harnessed run passes through:
 
@@ -127,16 +129,19 @@ nim-skill workspace handoff --goal "..." --output "..." --next "..."
 
 ## Hosts
 
-Via [skills.sh](https://skills.sh) (manifests only, every agent it supports):
-`npx skills add phamdat721101/nim-skill --full-depth -g -a '*' -s '*'`. Skills that run commands need the CLI
-too: `npm install -g github:phamdat721101/nim-skill`, then `nim-skill install` to add the lifecycle hooks.
+These skills need the `nim-skill` command. Install it from a clone:
+
+```bash
+git clone https://github.com/phamdat721101/nim-skill.git
+cd nim-skill && npm install && npm link
+```
 
 Installable into any SKILL.md-reading agent host. `install` auto-detects your hosts
 (`~/.claude`, `~/.kiro`, `~/.cursor`, `~/.codex`) and copies all skills into each:
 
 ```bash
 # zero-config — detects installed hosts and installs everything
-npx github:phamdat721101/nim-skill install
+nim-skill install
 
 # target one host explicitly
 nim-skill install --host claude        # or --host kiro | cursor | codex

@@ -14,7 +14,9 @@ when_to_use: |
   - Keep the same reliability floor when swapping from a frontier model to an open-weight one.
   - Tighten enforcer/guard/circuit-breaker strictness for a model with unproven instruction-following.
   - Never silently loosen a user's own stricter nim.json declaration.
-install: npx github:phamdat721101/nim-skill add nim-profile
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-profile"
+metadata:
+  internal: true
 ---
 
 # nim-profile

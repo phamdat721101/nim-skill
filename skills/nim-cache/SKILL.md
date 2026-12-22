@@ -15,7 +15,9 @@ when_to_use: |
   - Long, repeated static context (system prompt, docs, few-shot) re-sent per call.
   - Cut input cost with provider prompt/context caching, correctly, across providers.
   - Measure cache ROI and get warned below the break-even point.
-install: npx github:phamdat721101/nim-skill add nim-cache
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-cache"
+metadata:
+  internal: true
 ---
 
 # nim-cache

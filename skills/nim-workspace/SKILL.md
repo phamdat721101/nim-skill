@@ -19,7 +19,9 @@ when_to_use: |
   - Catch content whose tech-stack signal doesn't match the workspace's declared stack before it's written (e.g. Java/Spring analysis landing in a TypeScript/web3 research folder).
   - Check whether a proposed file/skill overlaps something that already exists before creating a near-duplicate.
   - Get warned when a workspace's own liveness/status file has gone stale past its declared refresh cadence.
-install: npx github:phamdat721101/nim-skill add nim-workspace
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-workspace"
+metadata:
+  internal: true
 ---
 
 # nim-workspace

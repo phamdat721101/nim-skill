@@ -7,6 +7,8 @@ description: |
 version: 0.18.0
 tier: primitive
 parent: nim-skill
+metadata:
+  internal: true
 ---
 
 # nim-memory

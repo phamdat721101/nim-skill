@@ -18,7 +18,9 @@ when_to_use: |
     approved a written plan first.
   - You want the harness itself — not a convention an agent might skip — to
     enforce the pause-then-resume workflow.
-install: npx github:phamdat721101/nim-skill add nim-propose
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-propose"
+metadata:
+  internal: true
 ---
 
 # nim-propose

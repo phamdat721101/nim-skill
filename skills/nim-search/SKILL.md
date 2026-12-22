@@ -7,7 +7,9 @@ license: MIT
 tier: primitive
 parent: nim-skill
 when_to_use: Search a local memory-like corpus for prior decisions, incidents, lessons, or invariants before repeating work.
-install: npx github:phamdat721101/nim-skill add nim-search
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-search"
+metadata:
+  internal: true
 ---
 
 # nim-search

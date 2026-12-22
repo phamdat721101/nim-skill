@@ -7,7 +7,9 @@ license: MIT
 tier: primitive
 parent: nim-skill
 when_to_use: Distill growing session, lesson, or support logs into bounded curated invariants while preserving the original audit trail.
-install: npx github:phamdat721101/nim-skill add nim-compact
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-compact"
+metadata:
+  internal: true
 ---
 
 # nim-compact

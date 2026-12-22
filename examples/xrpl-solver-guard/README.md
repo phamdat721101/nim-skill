@@ -19,7 +19,8 @@ The lessons are recalled at session start, so the agent sees the trap before it 
 ## Install (from your project root)
 
 ```bash
-npm install -g github:phamdat721101/nim-skill && nim-skill install   # CLI + lifecycle hooks
+git clone https://github.com/phamdat721101/nim-skill.git ../nim-skill
+(cd ../nim-skill && npm install && npm link) && nim-skill install   # CLI + lifecycle hooks
 R=https://raw.githubusercontent.com/phamdat721101/nim-skill/main/examples/xrpl-solver-guard
 mkdir -p .nim
 curl -fsSL $R/nim.json -o nim.json                      # skip if you already have one; merge the "hooks" block

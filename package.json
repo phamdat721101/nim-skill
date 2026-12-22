@@ -25,7 +25,7 @@
     "./skills/*": "./skills/*",
     "./schema/*": "./schema/*"
   },
-  "files": ["dist", "skills", "schema", "SKILL.md", "README.md", "LICENSE", "clawhub.toml", ".anthropic-skills.yaml"],
+  "files": ["dist", "skills", "schema", "README.md", "LICENSE", "clawhub.toml", ".anthropic-skills.yaml"],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsx watch src/cli.ts",

@@ -5,6 +5,8 @@ description: |
   Design Twice sketches, AST depth scoring, red-flag audits, durable
   decisions, and delivery compilation.
 version: 0.18.0
+metadata:
+  internal: true
 ---
 
 # nim-architect

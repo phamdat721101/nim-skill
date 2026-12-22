@@ -14,7 +14,9 @@ when_to_use: |
   - Measure the token cost your installed MCP servers/skills re-pay every planning turn.
   - Check whether your tool count is in the accuracy-risk zone (past ~25-100 tools).
   - Flag tool descriptions that would bust a provider's prompt-cache prefix.
-install: npx github:phamdat721101/nim-skill add nim-index
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-index"
+metadata:
+  internal: true
 ---
 
 # nim-index

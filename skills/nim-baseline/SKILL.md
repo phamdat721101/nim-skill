@@ -14,7 +14,9 @@ when_to_use: |
   - Check whether a project's memory file is well-formed before it bloats past ~150 lines.
   - Scaffold a new memory file that starts compliant by construction.
   - Audit progressive-disclosure structure (root index + on-demand detail files).
-install: npx github:phamdat721101/nim-skill add nim-baseline
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-baseline"
+metadata:
+  internal: true
 ---
 
 # nim-baseline

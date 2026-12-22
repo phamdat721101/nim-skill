@@ -5,7 +5,15 @@ every layer is additive + config-gated (absent/`false` ⇒ byte-identical bare r
 
 ## [Unreleased]
 
+### Changed
+
+- The umbrella `SKILL.md` moved from the repo root to `skills/nim-toolkit/` and is now named `nim-toolkit`. A root `SKILL.md` made `npx skills add` copy the whole repo and hide every other skill.
+- Skills that need the `nim-skill` CLI are marked `metadata.internal: true`, so `npx skills add` offers only skills that work alone. `nim-skill install` still installs all of them.
+- README: the GitHub-based npm install commands are replaced. They failed on npm 10 and 11, and npm 12 refuses git packages.
+
 ### Added
+
+- **`nim-skill` skill**: a self-contained skill (new content under this name) that runs the project's real checks before an agent reports work as finished. It flags passes that went stale and runs with zero tests. One zero-dependency script; the folder is also a Claude plugin.
 
 - **`examples/xrpl-solver-guard`**: a recipe for agents that work on XRPL solvers or trading bots. It reuses the strict-auditor hooks profile (the 4th identical failing command in a session is denied) and ships five seed lessons. They cover sequence races, `submitAndWait` false expiry (theahaco/xrpl.js#16), Batch duplicate sequences (XRPLF/xrpld#6926), same-code different-issuer tokens (hummingbot#8463) and partial payments. The README shows pairing with nim-team's sim guard. It also notes that rippled's `simulate` returns `notImpl` for Batch, and that no result-code classifier exists yet. Covered by `tests/xrpl-solver-guard.test.ts`. No network and no new dependencies.
 - **`examples/clay-guard` verified on a live Clay workspace** (clay CLI 1.33.0, 2026-12-21). `check-workflow.mjs --workflow <id>` reads the graph and every node through the signed-in `clay` CLI, because `graph get --mode full` omits `inputSchema`. It warns on inputs with no `sourceNodeId`, since deleting a node now silently drops downstream pins (#21). Fixtures use Clay's real shape (`nodes[].inputSchema.properties.<input>.{sourceNodeId, sourcePath}`) and include a real read.

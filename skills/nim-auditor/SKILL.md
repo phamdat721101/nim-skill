@@ -7,6 +7,8 @@ license: MIT
 tier: primitive
 parent: nim-skill
 when_to_use: Prevent an agent from repeating a known failing action during a task.
+metadata:
+  internal: true
 ---
 
 # nim-auditor

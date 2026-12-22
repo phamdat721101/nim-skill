@@ -442,7 +442,7 @@ function performInstall(targets: string[], opts: { host?: string; dir?: string; 
 
 program
   .command('add')
-  .argument('[targets...]', `skills to install (default: all): ${PRIMITIVES.join(', ')} | all | nim-skill`)
+  .argument('[targets...]', `skills to install (default: all): ${PRIMITIVES.join(', ')} | all | nim-toolkit`)
   .option('--host <host>', 'target host: claude | kiro | cursor | codex')
   .option('--dir <path>', 'explicit host skills directory (overrides --host)')
   .option('--lean', 'install lean manifests (omit reference sections) for hosts without progressive disclosure')

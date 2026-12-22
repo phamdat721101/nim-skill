@@ -81,10 +81,10 @@ describe('installSkill', () => {
     expect(readFileSync(join(dest, 'SKILL.md'), 'utf8')).toMatch(/name: nim-enforcer/);
   });
 
-  it('installs the umbrella as nim-skill/SKILL.md', () => {
+  it('installs the umbrella as nim-toolkit/SKILL.md', () => {
     const dest = installSkill(UMBRELLA, TMP);
     expect(existsSync(join(dest, 'SKILL.md'))).toBe(true);
-    expect(readFileSync(join(dest, 'SKILL.md'), 'utf8')).toMatch(/name: nim-skill/);
+    expect(readFileSync(join(dest, 'SKILL.md'), 'utf8')).toMatch(/name: nim-toolkit/);
   });
 
   it('every primitive source exists and installs', () => {
@@ -101,11 +101,11 @@ describe('installSkill', () => {
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .sort();
-    expect([...PRIMITIVES].sort()).toEqual(onDisk);
+    expect([...PRIMITIVES, UMBRELLA].sort()).toEqual(onDisk);
   });
 
   it('every SKILL.md frontmatter is valid for strict YAML loaders (skills.sh, agent hosts)', () => {
-    const files = [join(PKG_ROOT, 'SKILL.md'), ...PRIMITIVES.map((p) => join(PKG_ROOT, 'skills', p, 'SKILL.md'))];
+    const files = [...PRIMITIVES, UMBRELLA].map((p) => join(PKG_ROOT, 'skills', p, 'SKILL.md'));
     for (const file of files) {
       const front = readFileSync(file, 'utf8').split('\n---')[0]!;
       // An unquoted plain scalar containing ": " or " #" is invalid YAML; such skills are silently skipped.

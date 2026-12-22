@@ -48,7 +48,8 @@ Pipeline (each layer config-gated; disabled ⇒ byte-identical to a bare run):
 - `src/tokens.ts` — single shared approximate token estimator.
 - `src/config.ts` — Zod-validated `nim.json` loader (`resolveConfig`).
 - `src/cli.ts` — `nim-skill run|enforce|monitor|add`.
-- `skills/nim-*/SKILL.md` — installable skill manifests.
+- other `skills/nim-*/SKILL.md` — skill manifests that need the CLI; `metadata.internal: true` hides them from `npx skills add`.
+- `skills/nim-skill/` — self-contained skill (own script, no CLI). The folder is also a Claude plugin. ClawHub rejects skills that contain a plugin manifest, so publish a copy with only `SKILL.md` and `scripts/` there.
 
 ## Principles
 

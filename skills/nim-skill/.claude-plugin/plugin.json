@@ -1,0 +1,11 @@
+{
+  "name": "nim-skill",
+  "displayName": "nim-skill",
+  "version": "1.0.0",
+  "description": "Runs your project's real checks before the agent reports work as finished, and flags results that went stale.",
+  "author": { "name": "phamdat721101", "url": "https://github.com/phamdat721101" },
+  "homepage": "https://github.com/phamdat721101/nim-skill/tree/main/skills/nim-skill",
+  "repository": "https://github.com/phamdat721101/nim-skill",
+  "license": "MIT",
+  "keywords": ["verification", "testing", "quality"]
+}

@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 /** Package root (dist/.. or src/.. — both resolve to the repo root). */
 export const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-export const PRIMITIVES = ['nim-guard', 'nim-error-handler', 'nim-monitor', 'nim-enforcer', 'nim-context', 'nim-cache', 'nim-baseline', 'nim-index', 'nim-profile', 'nim-workspace', 'nim-lessons', 'nim-workrule', 'nim-logcompact', 'nim-propose', 'nim-grill', 'nim-deliver', 'nim-search', 'nim-compact', 'nim-globalmem', 'nim-auditor', 'nim-memory', 'nim-architect', 'nim-harness'] as const;
+export const PRIMITIVES = ['nim-guard', 'nim-error-handler', 'nim-monitor', 'nim-enforcer', 'nim-context', 'nim-cache', 'nim-baseline', 'nim-index', 'nim-profile', 'nim-workspace', 'nim-lessons', 'nim-workrule', 'nim-logcompact', 'nim-propose', 'nim-grill', 'nim-deliver', 'nim-search', 'nim-compact', 'nim-globalmem', 'nim-auditor', 'nim-memory', 'nim-architect', 'nim-harness', 'nim-skill'] as const;
 
-/** The umbrella skill installs as a folder containing the top-level SKILL.md. */
-export const UMBRELLA = 'nim-skill';
+/** The toolkit overview skill. It lives under skills/ because a root SKILL.md makes the skills CLI hide every other skill. */
+export const UMBRELLA = 'nim-toolkit';
 
 const CLAUDE_DIR = join(homedir(), '.claude', 'skills');
 
@@ -72,7 +72,7 @@ export function expandTargets(targets: string[]): { names: string[]; unknown: st
 
 /** Source path for a target within the package. */
 export function sourceOf(name: string, root: string = PKG_ROOT): string {
-  return name === UMBRELLA ? join(root, 'SKILL.md') : join(root, 'skills', name);
+  return join(root, 'skills', name);
 }
 
 /**
@@ -97,15 +97,8 @@ function applyLean(file: string): void {
 export function installSkill(name: string, dir: string, root: string = PKG_ROOT, lean = false): string {
   mkdirSync(dir, { recursive: true });
   const dest = join(dir, name);
-  if (name === UMBRELLA) {
-    mkdirSync(dest, { recursive: true });
-    const destFile = join(dest, 'SKILL.md');
-    cpSync(sourceOf(name, root), destFile);
-    if (lean) applyLean(destFile);
-  } else {
-    cpSync(sourceOf(name, root), dest, { recursive: true });
-    if (lean) applyLean(join(dest, 'SKILL.md'));
-  }
+  cpSync(sourceOf(name, root), dest, { recursive: true });
+  if (lean) applyLean(join(dest, 'SKILL.md'));
   return dest;
 }
 

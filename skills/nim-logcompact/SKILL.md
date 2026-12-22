@@ -17,7 +17,9 @@ when_to_use: |
     build logs, `git diff`, `grep` dumps).
   - Cut the token cost of tool output without losing the error signal that
     actually matters (escalateOnEmpty guarantees a real failure never vanishes).
-install: npx github:phamdat721101/nim-skill add nim-logcompact
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-logcompact"
+metadata:
+  internal: true
 ---
 
 # nim-logcompact

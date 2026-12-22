@@ -19,7 +19,9 @@ when_to_use: |
   - Before starting a multi-file code change, to check the plan against WR-01..WR-04.
   - Right after using ANY nim-skill primitive mid-task, to append a tracked-memory entry (WR-06).
   - At end-of-task self-review, to run the full checklist against the diff before calling it done.
-install: npx github:phamdat721101/nim-skill add nim-workrule
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-workrule"
+metadata:
+  internal: true
 ---
 
 # nim-workrule

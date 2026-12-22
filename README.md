@@ -12,20 +12,24 @@ Local-first harness tools for reliable agent work.
 
 ## Start here
 
-Install every skill into detected hosts:
+Install the `nim-skill` skill. It works on its own, with no npm package:
 
 ```bash
-npx github:phamdat721101/nim-skill install
-# Manifest-only rollback: npx github:phamdat721101/nim-skill install --no-hooks
+npx skills add phamdat721101/nim-skill --skill nim-skill
 ```
 
-Or with [skills.sh](https://skills.sh), which reaches every agent it supports. `--full-depth` is required because the root
-`SKILL.md` would otherwise hide the 23 primitives under `skills/`:
+Your agent then runs the project's real checks before it reports work as finished. See
+[what it runs and stores](skills/nim-skill/README.md).
+
+### Full toolkit
+
+The other skills need the `nim-skill` command. Install it from a clone:
 
 ```bash
-npx skills add phamdat721101/nim-skill --full-depth -g -a '*' -s '*'   # manifests for every agent
-npm install -g github:phamdat721101/nim-skill                           # CLI used by the skills (nim-skill, harness)
-nim-skill install                                                      # optional: lifecycle hooks
+git clone https://github.com/phamdat721101/nim-skill.git
+cd nim-skill
+npm install && npm link   # builds and adds nim-skill and harness to your PATH
+nim-skill install         # copies skills and registers lifecycle hooks; --no-hooks skips hooks
 ```
 
 Create an agent-ready project workspace:
@@ -409,7 +413,7 @@ nim-skill add nim-enforcer --dir /path/to/skills
 ## Agent reading order
 
 1. [AGENTS.md](./AGENTS.md) for project rules and architecture.
-2. [SKILL.md](./SKILL.md) for the portable skill contract.
+2. [SKILL.md](./skills/nim-toolkit/SKILL.md) for the portable skill contract.
 3. `docs/prd/` for design records and accepted decisions.
 4. `skills/<primitive>/SKILL.md` only when that primitive matches the task.
 5. The relevant `nim.json` block before enabling or changing behavior.

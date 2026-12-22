@@ -13,7 +13,9 @@ when_to_use: |
   - A feature or project must be safe to hand off to an end client, not merely compile.
   - You need to record why an implementation was chosen and prove its outcome.
   - An agent needs a deterministic pre-code map, threat model, and failure-proof workflow.
-install: npx github:phamdat721101/nim-skill add nim-deliver
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-deliver"
+metadata:
+  internal: true
 ---
 
 # nim-deliver

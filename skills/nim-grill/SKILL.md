@@ -14,7 +14,7 @@ author: phamdat721101 (PhamDat / @nxNim9)
 license: MIT
 tier: primitive
 parent: nim-skill
-install: npx github:phamdat721101/nim-skill add nim-grill
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-grill"
 when_to_use: |
   - Audit an x402 stablecoin payment gateway end-to-end (HTTP 402 headers, ERC-3009/Permit2, facilitator trust model).
   - Review an XLS-65 Single Asset Vault schema (MPT share issuance, VaultCreate/Set/Deposit atomicity, lending decoupling).
@@ -40,6 +40,8 @@ harness_integration:
 storage:
   sessions: .nim/grill/<session-id>.jsonl
   prd: .nim/grill/<session-id>-prd.md
+metadata:
+  internal: true
 ---
 
 # nim-grill — Grill-Me Skill
@@ -50,8 +52,8 @@ questions one branch at a time, then compile an enforcer-verified PRD.
 ## Quick Start
 
 ```bash
-# Install
-npx github:phamdat721101/nim-skill add nim-grill
+# Install (needs the nim-skill command: clone the repo, then npm install && npm link)
+nim-skill add nim-grill
 
 # Start an x402 session (12 questions across 3 branches)
 nim-skill grill start --domain x402

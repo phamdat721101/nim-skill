@@ -7,7 +7,9 @@ license: MIT
 tier: primitive
 parent: nim-skill
 when_to_use: Verify that intentionally duplicated skill or global-memory files remain byte-identical across local host/project directories.
-install: npx github:phamdat721101/nim-skill add nim-globalmem
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-globalmem"
+metadata:
+  internal: true
 ---
 
 # nim-globalmem

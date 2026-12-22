@@ -18,7 +18,9 @@ when_to_use: |
   - Capture a lesson after a caught failure so a future action of the same shape (same tool, matching path glob, matching content signal) surfaces the prior mistake before it repeats.
   - Query whether a proposed action's shape matches any previously-logged near-miss, independent of whether nim-workspace's own identity check is even configured for this workspace.
   - Auto-append a lesson every time nim-workspace's BLOCK recommendation fires, closing the reflexive loop (the harness remembers having prevented a mistake, not just prevented it once).
-install: npx github:phamdat721101/nim-skill add nim-lessons
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-lessons"
+metadata:
+  internal: true
 ---
 
 # nim-lessons

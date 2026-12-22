@@ -13,7 +13,9 @@ when_to_use: |
   - Cap the tokens a single run may consume (Context-Rot mitigation).
   - Warn/block/compact when a run's estimated context exceeds a budget.
   - Install lean skill manifests on hosts without lazy loading (--lean).
-install: npx github:phamdat721101/nim-skill add nim-context
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-context"
+metadata:
+  internal: true
 ---
 
 # nim-context

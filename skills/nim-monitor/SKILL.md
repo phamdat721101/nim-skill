@@ -13,7 +13,9 @@ when_to_use: |
   - Trace agent runs (latency, status, verify/heal, error class).
   - Export traces to a local JSONL file and view a terminal dashboard.
   - Optionally forward error traces to Sentry.
-install: npx github:phamdat721101/nim-skill add nim-monitor
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-monitor"
+metadata:
+  internal: true
 ---
 
 # nim-monitor

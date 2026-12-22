@@ -13,7 +13,9 @@ when_to_use: |
   - Wrap flaky work (network, rate-limited APIs) with retry + backoff + circuit breaker.
   - Route permanent vs transient vs critical failures differently.
   - Escalate auth/data-loss failures cleanly instead of retrying blindly.
-install: npx github:phamdat721101/nim-skill add nim-error-handler
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-error-handler"
+metadata:
+  internal: true
 ---
 
 # nim-error-handler

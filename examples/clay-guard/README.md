@@ -16,7 +16,8 @@ Works alongside the [Clay agent plugin](https://github.com/clay-run/agent-plugin
 ## Install (from your project root)
 
 ```bash
-npm install -g github:phamdat721101/nim-skill && nim-skill install   # CLI + lifecycle hooks
+git clone https://github.com/phamdat721101/nim-skill.git ../nim-skill
+(cd ../nim-skill && npm install && npm link) && nim-skill install   # CLI + lifecycle hooks
 R=https://raw.githubusercontent.com/phamdat721101/nim-skill/main/examples/clay-guard
 mkdir -p .nim
 curl -fsSL $R/nim.json -o nim.json                      # skip if you already have one; merge the "hooks" block

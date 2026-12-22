@@ -13,7 +13,9 @@ when_to_use: |
   - Verify agent output before it ships (schema, math invariants, tests, lint, a command).
   - Self-heal bad output by feeding the failure back and re-executing (bounded).
   - Gate a build/commit on an unbypassable check.
-install: npx github:phamdat721101/nim-skill add nim-enforcer
+install: "clone the repo, run npm install && npm link in it, then: nim-skill add nim-enforcer"
+metadata:
+  internal: true
 ---
 
 # nim-enforcer
