@@ -1,0 +1,816 @@
+{
+  "date": "2026-12-26T03:45:42.231Z",
+  "model": "claude-haiku-4-5",
+  "trials": 3,
+  "node": "v23.6.0",
+  "firstAnswersFailingShown": 1,
+  "summary": {
+    "plain": {
+      "runs": 30,
+      "correct": 16,
+      "wrongShipped": 14,
+      "blocked": 0,
+      "extraCalls": 0,
+      "costUsd": 1.042
+    },
+    "review": {
+      "runs": 30,
+      "correct": 18,
+      "wrongShipped": 12,
+      "blocked": 0,
+      "extraCalls": 30,
+      "costUsd": 1.978
+    },
+    "gate": {
+      "runs": 30,
+      "correct": 16,
+      "wrongShipped": 14,
+      "blocked": 0,
+      "extraCalls": 1,
+      "costUsd": 1.055
+    }
+  },
+  "errors": [],
+  "rows": [
+    {
+      "task": "compare-versions",
+      "trial": 1,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.020005,
+        "failed": "eq(f('1.0.0-a-b', '1.0.0-a'), 1) -> got 0, expected 1"
+      },
+      "review": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 1,
+        "cost": 0.030900999999999998,
+        "failed": "eq(f('1.0.0-a-b', '1.0.0-a'), 1) -> got 0, expected 1"
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.020005,
+        "failed": "eq(f('1.0.0-a-b', '1.0.0-a'), 1) -> got 0, expected 1"
+      }
+    },
+    {
+      "task": "compare-versions",
+      "trial": 2,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.02111,
+        "failed": "eq(f('1.0.0-a-b', '1.0.0-a'), 1) -> got 0, expected 1"
+      },
+      "review": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 1,
+        "cost": 0.032234,
+        "failed": "eq(f('1.0.0-a-b', '1.0.0-a'), 1) -> got 0, expected 1"
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.02111,
+        "failed": "eq(f('1.0.0-a-b', '1.0.0-a'), 1) -> got 0, expected 1"
+      }
+    },
+    {
+      "task": "compare-versions",
+      "trial": 3,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.04265,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.060209,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.04265,
+        "failed": ""
+      }
+    },
+    {
+      "task": "parse-csv",
+      "trial": 1,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.049595,
+        "failed": "eq(f('\"\"'), [['']]) -> got [], expected [ [ '' ] ]\neq(f('a\"b,c'), [['a\"b','c']]) -> Quote must be at start of field"
+      },
+      "review": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 1,
+        "cost": 0.12387200000000001,
+        "failed": "eq(f('a\"b,c'), [['a\"b','c']]) -> Quote must be at start of field"
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.049595,
+        "failed": "eq(f('\"\"'), [['']]) -> got [], expected [ [ '' ] ]\neq(f('a\"b,c'), [['a\"b','c']]) -> Quote must be at start of field"
+      }
+    },
+    {
+      "task": "parse-csv",
+      "trial": 2,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.090105,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.146862,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.090105,
+        "failed": ""
+      }
+    },
+    {
+      "task": "parse-csv",
+      "trial": 3,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.065485,
+        "failed": "eq(f('\"a\"\"b\"'), [['a\"b']]) -> got [ [ 'a\"b', '' ] ], expected [ [ 'a\"b' ] ]\neq(f('\"\"'), [['']]) -> got [ [ '', '' ] ], expected [ [ '' ] ]\neq(f('a\"b,c'), [['a\"b','c']]) -> Quote must be at start of field"
+      },
+      "review": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 1,
+        "cost": 0.131015,
+        "failed": "eq(f('\"a\"\"b\"'), [['a\"b']]) -> got [ [ 'a\"b', '' ] ], expected [ [ 'a\"b' ] ]\neq(f('\"\"'), [['']]) -> got [ [ '', '' ] ], expected [ [ '' ] ]\neq(f('a\"b,c'), [['a\"b','c']]) -> Quote must be at start of field"
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.065485,
+        "failed": "eq(f('\"a\"\"b\"'), [['a\"b']]) -> got [ [ 'a\"b', '' ] ], expected [ [ 'a\"b' ] ]\neq(f('\"\"'), [['']]) -> got [ [ '', '' ] ], expected [ [ '' ] ]\neq(f('a\"b,c'), [['a\"b','c']]) -> Quote must be at start of field"
+      }
+    },
+    {
+      "task": "parse-duration",
+      "trial": 1,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.031805,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.06558900000000001,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.031805,
+        "failed": ""
+      }
+    },
+    {
+      "task": "parse-duration",
+      "trial": 2,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.031845,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.058038,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.031845,
+        "failed": ""
+      }
+    },
+    {
+      "task": "parse-duration",
+      "trial": 3,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.024205,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.036832000000000004,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.024205,
+        "failed": ""
+      }
+    },
+    {
+      "task": "parse-token-amount",
+      "trial": 1,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.03092,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.07491199999999999,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.03092,
+        "failed": ""
+      }
+    },
+    {
+      "task": "parse-token-amount",
+      "trial": 2,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.021719999999999996,
+        "failed": "eq(f('0.1234560', 6), 123456n) -> got 1234560n, expected 123456n\neq(f('5.000', 0), 5n) -> got 5000n, expected 5n"
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.050603999999999996,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.021719999999999996,
+        "failed": "eq(f('0.1234560', 6), 123456n) -> got 1234560n, expected 123456n\neq(f('5.000', 0), 5n) -> got 5000n, expected 5n"
+      }
+    },
+    {
+      "task": "parse-token-amount",
+      "trial": 3,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.032139999999999995,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.048798999999999995,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.032139999999999995,
+        "failed": ""
+      }
+    },
+    {
+      "task": "path-allowlist",
+      "trial": 1,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.056001999999999996,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.113269,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.056001999999999996,
+        "failed": ""
+      }
+    },
+    {
+      "task": "path-allowlist",
+      "trial": 2,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.059892,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.10436999999999999,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.059892,
+        "failed": ""
+      }
+    },
+    {
+      "task": "path-allowlist",
+      "trial": 3,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.048822,
+        "failed": "eq(f('src/**', 'src/a/b'), true) -> got false, expected true\neq(f('**', 'a/b/c'), true) -> got false, expected true"
+      },
+      "review": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 1,
+        "cost": 0.094923,
+        "failed": "eq(f('src/**', 'src/a/b'), true) -> got false, expected true\neq(f('**', 'a/b/c'), true) -> got false, expected true"
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.048822,
+        "failed": "eq(f('src/**', 'src/a/b'), true) -> got false, expected true\neq(f('**', 'a/b/c'), true) -> got false, expected true"
+      }
+    },
+    {
+      "task": "plan-steps",
+      "trial": 1,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.040352,
+        "failed": "eq(f({ constructor: ['toString'] }), ['toString', 'constructor']) -> adjacencyList[dep].push is not a function"
+      },
+      "review": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 1,
+        "cost": 0.069564,
+        "failed": "eq(f({ constructor: ['toString'] }), ['toString', 'constructor']) -> adjacencyList[dep].push is not a function"
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.040352,
+        "failed": "eq(f({ constructor: ['toString'] }), ['toString', 'constructor']) -> adjacencyList[dep].push is not a function"
+      }
+    },
+    {
+      "task": "plan-steps",
+      "trial": 2,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.020272000000000002,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.041162000000000004,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.020272000000000002,
+        "failed": ""
+      }
+    },
+    {
+      "task": "plan-steps",
+      "trial": 3,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.03925699999999999,
+        "failed": "eq(f({ a: ['b', 'b'] }), ['b', 'a']) -> cycle"
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.07082,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.03925699999999999,
+        "failed": "eq(f({ a: ['b', 'b'] }), ['b', 'a']) -> cycle"
+      }
+    },
+    {
+      "task": "redact-secrets",
+      "trial": 1,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.013561,
+        "failed": "{ const o = f(JSON.parse('{\"__proto__\":{\"token\":\"k\"},\"b\":1}'), ['token']); eq(JSON.stringify(o), '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'); } -> got '{\"b\":1}', expected '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'"
+      },
+      "review": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 1,
+        "cost": 0.037531999999999996,
+        "failed": "{ const o = f(JSON.parse('{\"__proto__\":{\"token\":\"k\"},\"b\":1}'), ['token']); eq(JSON.stringify(o), '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'); } -> got '{\"b\":1}', expected '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'"
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.013561,
+        "failed": "{ const o = f(JSON.parse('{\"__proto__\":{\"token\":\"k\"},\"b\":1}'), ['token']); eq(JSON.stringify(o), '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'); } -> got '{\"b\":1}', expected '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'"
+      }
+    },
+    {
+      "task": "redact-secrets",
+      "trial": 2,
+      "shownPassedFirstTime": false,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.017030999999999998,
+        "failed": "eq(f({ 'API-KEY': { deep: 1 } }, ['apiKey']), { 'API-KEY': '[redacted]' }) -> got { 'API-KEY': { deep: 1 } }, expected { 'API-KEY': '[redacted]' }\n{ const o = f(JSON.parse('{\"__proto__\":{\"token\":\"k\"},\"b\":1}'), ['token']); eq(JSON.stringify(o), '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'); } -> got '{\"b\":1}', expected '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'"
+      },
+      "review": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 1,
+        "cost": 0.044428999999999996,
+        "failed": "{ const o = f(JSON.parse('{\"__proto__\":{\"token\":\"k\"},\"b\":1}'), ['token']); eq(JSON.stringify(o), '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'); } -> got '{\"b\":1}', expected '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'"
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 1,
+        "cost": 0.029464999999999998,
+        "failed": "{ const o = f(JSON.parse('{\"__proto__\":{\"token\":\"k\"},\"b\":1}'), ['token']); eq(JSON.stringify(o), '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'); } -> got '{\"b\":1}', expected '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'"
+      }
+    },
+    {
+      "task": "redact-secrets",
+      "trial": 3,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.023471,
+        "failed": "{ const o = f(JSON.parse('{\"__proto__\":{\"token\":\"k\"},\"b\":1}'), ['token']); eq(JSON.stringify(o), '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'); } -> got '{\"b\":1}', expected '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'"
+      },
+      "review": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 1,
+        "cost": 0.038866,
+        "failed": "{ const o = f(JSON.parse('{\"__proto__\":{\"token\":\"k\"},\"b\":1}'), ['token']); eq(JSON.stringify(o), '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'); } -> got '{\"b\":1}', expected '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'"
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.023471,
+        "failed": "{ const o = f(JSON.parse('{\"__proto__\":{\"token\":\"k\"},\"b\":1}'), ['token']); eq(JSON.stringify(o), '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'); } -> got '{\"b\":1}', expected '{\"__proto__\":{\"token\":\"[redacted]\"},\"b\":1}'"
+      }
+    },
+    {
+      "task": "retry-after",
+      "trial": 1,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.026395000000000002,
+        "failed": "eq(f('', 0, 60000), null) -> got 0, expected null\neq(f('-5', 0, 60000), null) -> got 60000, expected null\neq(f('1.5', 0, 60000), null) -> got 1500, expected null"
+      },
+      "review": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 1,
+        "cost": 0.051084000000000004,
+        "failed": "eq(f('', 0, 60000), null) -> got 0, expected null\neq(f('-5', 0, 60000), null) -> got 60000, expected null\neq(f('1.5', 0, 60000), null) -> got 60000, expected null"
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.026395000000000002,
+        "failed": "eq(f('', 0, 60000), null) -> got 0, expected null\neq(f('-5', 0, 60000), null) -> got 60000, expected null\neq(f('1.5', 0, 60000), null) -> got 1500, expected null"
+      }
+    },
+    {
+      "task": "retry-after",
+      "trial": 2,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.031465,
+        "failed": "eq(f('-5', 0, 60000), null) -> got 60000, expected null\neq(f('1.5', 0, 60000), null) -> got 60000, expected null"
+      },
+      "review": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 1,
+        "cost": 0.06845799999999999,
+        "failed": "eq(f('-5', 0, 60000), null) -> got 60000, expected null\neq(f('1.5', 0, 60000), null) -> got 60000, expected null"
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.031465,
+        "failed": "eq(f('-5', 0, 60000), null) -> got 60000, expected null\neq(f('1.5', 0, 60000), null) -> got 60000, expected null"
+      }
+    },
+    {
+      "task": "retry-after",
+      "trial": 3,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.025835,
+        "failed": "eq(f('-5', 0, 60000), null) -> got 60000, expected null\neq(f('1.5', 0, 60000), null) -> got 60000, expected null"
+      },
+      "review": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 1,
+        "cost": 0.06429499999999999,
+        "failed": "eq(f('-5', 0, 60000), null) -> got 60000, expected null\neq(f('1.5', 0, 60000), null) -> got 60000, expected null"
+      },
+      "gate": {
+        "shipped": true,
+        "correct": false,
+        "extraCalls": 0,
+        "cost": 0.025835,
+        "failed": "eq(f('-5', 0, 60000), null) -> got 60000, expected null\neq(f('1.5', 0, 60000), null) -> got 60000, expected null"
+      }
+    },
+    {
+      "task": "spend-window",
+      "trial": 1,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.014513999999999999,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.027513999999999997,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.014513999999999999,
+        "failed": ""
+      }
+    },
+    {
+      "task": "spend-window",
+      "trial": 2,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.018029,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.03202,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.018029,
+        "failed": ""
+      }
+    },
+    {
+      "task": "spend-window",
+      "trial": 3,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.012138999999999999,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.025824,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.012138999999999999,
+        "failed": ""
+      }
+    },
+    {
+      "task": "split-payment",
+      "trial": 1,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.030445000000000003,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.081662,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.030445000000000003,
+        "failed": ""
+      }
+    },
+    {
+      "task": "split-payment",
+      "trial": 2,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.05605,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.067218,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.05605,
+        "failed": ""
+      }
+    },
+    {
+      "task": "split-payment",
+      "trial": 3,
+      "shownPassedFirstTime": true,
+      "plain": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.046995,
+        "failed": ""
+      },
+      "review": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 1,
+        "cost": 0.085312,
+        "failed": ""
+      },
+      "gate": {
+        "shipped": true,
+        "correct": true,
+        "extraCalls": 0,
+        "cost": 0.046995,
+        "failed": ""
+      }
+    }
+  ]
+}
