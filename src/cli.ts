@@ -388,7 +388,7 @@ deliverCmd
 program
   .command('enforce')
   .argument('<cmd>', 'verify command; nonzero exit blocks')
-  .description('Standalone verify-gate: block unless the command passes (like an unbypassable pre-commit hook).')
+  .description('Standalone verify-gate: exit 1 unless the command passes (for a pre-commit hook or CI).')
   .action(async (cmd: string) => {
     const vr = await verifyOrHeal({ cmd }, { strategies: [{ kind: 'command', command: cmd }], maxHeals: 0, mode: 'strict' });
     if (vr.verified) {
