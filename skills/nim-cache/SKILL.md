@@ -1,7 +1,7 @@
 ---
 name: nim-cache
 description: |
-  Provider-agnostic context-caching layer — cuts input cost 45–80% on long
+  Provider-agnostic context-caching layer — aims to cut input cost on long
   agentic runs. Assembles a cache-optimized prompt (stable content first as a
   reusable prefix, variable input last), emits the right cache directive per
   provider, and reads cache-hit fields back to prove tokens + dollars saved.

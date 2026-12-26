@@ -4,7 +4,7 @@ description: |
   Local-first, host-portable agent-harness toolkit. Wrap any agent task in
   runHarnessed() to make it reliable: guarded (agentjacking + cost/rate/allowlist),
   error-recovered (classify → retry/backoff/circuit-breaker/fallback/escalate),
-  monitored (traces), and output-verified-before-ship (unbypassable). Also ships
+  monitored (traces), and output-verified-before-ship (strict mode blocks failures). Also ships
   hook-native workspace/lessons/workrule primitives that run OUTSIDE
   runHarnessed(), gating a proposed Write/Edit before it lands, plus v0.9
   nim-logcompact (subprocess output compaction) and nim-propose (a plan-first
@@ -19,7 +19,7 @@ homepage: https://github.com/phamdat721101/nim-skill
 install: "clone the repo, run npm install && npm link in it, then: nim-skill install"
 when_to_use: |
   - Make an agent task reliable: verify output before ship, recover errors, guard inputs.
-  - Cut token cost: context budget, verify/priors cache, provider prompt-caching (45–80% input-cost cut).
+  - Cut token cost: context budget, verify/priors cache, provider prompt-caching.
   - Lint a memory file, meter a tool-disclosure tax, tighten config for a weaker model tier.
   - Gate a proposed Write/Edit against workspace identity/existence + a working-rule self-check.
   - Start any repository with a three-tier constitution, feature briefs, and append-only working handoffs.
@@ -107,7 +107,9 @@ Token-efficiency layers (v0.2/v0.3, all config-gated, net-token-negative):
 - **context** (see) — per-run token budget + progressive disclosure + lean install.
 - **memory** (remember) — verify-result cache + episodic priors (local JSONL, TTL).
 - **execution** — isolated-context execution (keeps retry/heal noise out of the main window).
-- **cache** — provider-agnostic cache-aware prompt assembly + ROI meter (45–80% input-cost cut; break-even-aware).
+- **cache** — provider-agnostic cache-aware prompt assembly + ROI meter (break-even-aware).
+
+The verify gate is only as good as its checks: in [our first small test](https://github.com/phamdat721101/nim-skill/tree/main/evals/verify-gate) it made no difference (14 of 30 wrong answers shipped with it and 14 of 30 without).
 
 ## When to use
 
@@ -120,7 +122,7 @@ wire `nim-skill enforce "<cmd>"` into a pre-commit hook or CI — the agent cann
 
 ```bash
 nim-skill run "npm test" --enforce --monitor   # run a command inside the harness
-nim-skill enforce "npm test"                    # unbypassable verify-gate (exit 1 on fail)
+nim-skill enforce "npm test"                    # verify-gate (exit 1 on fail)
 nim-skill monitor                               # local trace dashboard
 nim-skill add all                               # install every primitive skill
 nim-skill workspace init                        # safely bootstrap an agent-ready project

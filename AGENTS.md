@@ -54,7 +54,7 @@ Pipeline (each layer config-gated; disabled ⇒ byte-identical to a bare run):
 ## Principles
 
 1. Author writes only `execute()`; the harness supplies the rest.
-2. Enforce, don't instruct — verification runs inside the runtime, unbypassable.
+2. Enforce, don't instruct — verification runs inside the runtime; strict mode blocks output that fails its checks.
 3. Local-first — externals (Sentry) are opt-in with graceful no-op fallback.
 4. Config-gated no-op passthrough — every layer off ⇒ bare run (rollback contract).
 5. SOLID, small files, no duplication (shared code is imported, never copied).
