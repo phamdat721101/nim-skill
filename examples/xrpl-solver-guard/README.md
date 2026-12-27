@@ -36,7 +36,9 @@ Hooks only act in a repo that has a `nim.json`; everywhere else they do nothing.
 
 ```bash
 npx degit phamdat721101/nim-team/defi-workspace my-desk && cd my-desk && npm install
-DW_EXTRA_XRPL=/path/to/your-bot/node_modules/xrpl npm run ws:sim -- /path/to/your-bot/submit.ts
+export DW_HOST_SCRIPTS_DIR=/path/to/your-bot
+export DW_EXTRA_XRPL=/path/to/your-bot/node_modules/xrpl
+npm run ws:sim -- submit.ts
 ```
 
 Nothing leaves the machine unless the desk's own policy is locked and `DW_EXECUTION=live` is set.
