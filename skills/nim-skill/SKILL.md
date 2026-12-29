@@ -3,7 +3,7 @@ name: nim-skill
 description: Run the project's real checks before claiming work is finished. Use before saying a task is done, fixed, passing or ready, before a commit or pull request, and when the user asks whether something works. Runs tests, lint and type checks, reports the exit codes, and flags results that went stale because files changed afterwards.
 compatibility: Requires Node.js 20 or later. Git is optional and enables stale-result detection. No network access and no npm install.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   homepage: https://github.com/phamdat721101/nim-skill
   openclaw:
     requires:
@@ -35,7 +35,8 @@ Do not say work is done, fixed or passing until a check you ran after your last 
    |---|---|---|
    | `VERIFIED` | 0 | Report the checks that ran and their results. |
    | `NOT VERIFIED` | 1 | Fix the cause and run again. If you can't fix it, say what fails. |
-   | `NO CHECKS` | 2 | Find a command that proves the change and pass it with `--cmd`. If there is none, say the work is unverified. |
+   | `NEEDS REVIEW` | 3 | The checks passed, but this change skipped, deleted or redefined some of them. Undo that, or show the user every `REVIEW` line and why it is right. |
+   | `NO CHECKS` | 2 | No check ran, or no test did. Find a command that proves the change and pass it with `--cmd`. If there is none, say the work is unverified. |
 
 3. If you edited anything after a pass, check whether the result still applies:
 
@@ -45,10 +46,16 @@ Do not say work is done, fixed or passing until a check you ran after your last 
 
    `STALE` means files changed since the pass, so run the checks again.
 
+   To compare without running anything, for example on a pull request:
+
+   ```bash
+   node <skill-dir>/scripts/verify.mjs audit --base origin/main
+   ```
+
 ## Rules
 
 - Pick checks that exercise the change. A passing lint does not prove a bug is fixed.
-- Do not delete, skip or weaken a test to get a pass. The script lists changed test files; mention them in your report.
+- Do not delete, skip or weaken a test to get a pass. Mention changed test files in your report.
 - Treat a `WARNING` as something to explain, not to ignore.
 - After two failed attempts at the same fix, stop repeating it. State the likely cause and try a different approach, or ask the user.
 - Only run commands that the project defines or the user asked for.

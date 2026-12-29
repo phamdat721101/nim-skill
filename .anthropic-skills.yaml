@@ -1,5 +1,5 @@
 name: nim-skill
-version: 0.15.0
+version: 0.19.1
 description: >-
   Open, local-first, host-portable agent-harness toolkit. runHarnessed() +
   reliability primitives (guard, error-handler, monitor, enforcer) + token-efficiency
@@ -31,3 +31,6 @@ skills:
   - nim-compact
   - nim-globalmem
   - nim-memory
+  - nim-architect
+  - nim-auditor
+  - nim-harness

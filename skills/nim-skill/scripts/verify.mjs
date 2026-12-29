@@ -3,21 +3,24 @@
 // No dependencies and no network calls. It runs only the commands given with
 // --cmd, or the project's own typecheck/lint/test commands.
 //
-//   verify.mjs run [--cmd "<command>"]... [--timeout <seconds>]
+//   verify.mjs run [--cmd "<command>"]... [--timeout <seconds>] [--base <ref>]
+//   verify.mjs audit [--base <ref>] [--json]     compare only; runs no project command
 //   verify.mjs status
 //
 // Exit codes: 0 verified · 1 failed, stale or no result · 2 no checks or bad usage
+//             3 passed, but the change weakened its own checks
 
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { formatFinding, hiddenFiles, inspectChange, isCheckFile, isTestFile, ranNoTests } from './integrity.mjs';
 
 const TAIL_LINES = 40;
 const MAX_OUTPUT = 200_000;
+const LABEL = { VERIFIED: 'VERIFIED', NOT_VERIFIED: 'NOT VERIFIED', NO_CHECKS: 'NO CHECKS', NEEDS_REVIEW: 'NEEDS REVIEW' };
+const EXIT = { VERIFIED: 0, NOT_VERIFIED: 1, NO_CHECKS: 2, NEEDS_REVIEW: 3 };
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
-const NO_TESTS = /\bno tests? (?:found|ran|to run|were run)|\bcollected 0 items\b|\bran 0 tests\b|^\W*tests:?\s+0\s*$/im;
-const TEST_FILE = /(^|\/)(tests?|__tests__|spec)\/|[._-](test|spec)\.[a-z]+$|(^|\/)test_[^/]+\.py$/i;
 
 function git(args) {
   const res = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
@@ -54,7 +57,28 @@ function receiptPath() {
 
 function changedTests() {
   const tracked = git(['diff', '--name-only', 'HEAD']) ?? '';
-  return tracked.split('\n').filter((file) => TEST_FILE.test(file));
+  return tracked.split('\n').filter(isTestFile);
+}
+
+/** The commit to compare with: --base, else where this branch left the main branch, else HEAD. */
+function resolveBase(ref) {
+  if (ref) return git(['merge-base', ref, 'HEAD'])?.trim() || null;
+  const refs = new Set((git(['for-each-ref', '--format=%(refname)']) ?? '').split('\n'));
+  const main = ['refs/remotes/origin/HEAD', 'refs/remotes/origin/main', 'refs/remotes/origin/master', 'refs/heads/main', 'refs/heads/master'].find((name) => refs.has(name));
+  return (main && git(['merge-base', main, 'HEAD'])?.trim()) || git(['rev-parse', '--verify', '--quiet', 'HEAD'])?.trim() || null;
+}
+
+/** Findings for everything that differs between `base` and the working tree. */
+function audit(base) {
+  const root = git(['rev-parse', '--show-toplevel'])?.trim();
+  if (!root || !base) return [];
+  const list = (args) => (git(['-C', root, ...args]) ?? '').split('\0').filter(Boolean);
+  const paths = [...list(['diff', '--name-only', '--no-renames', '-z', base]), ...list(['ls-files', '--others', '--exclude-standard', '-z'])];
+  const hidden = hiddenFiles(git(['-C', root, 'ls-files', '-v', '-z']) ?? '', (path) => isCheckFile(path) && existsSync(join(root, path)))
+    .map((path) => ({ code: 'HIDDEN_FROM_GIT', path, detail: 'Git was told to ignore its changes' }));
+  return [...hidden, ...inspectChange(paths, (path) => git(['-C', root, 'show', `${base}:${path}`]), (path) => {
+    try { return readFileSync(join(root, path), 'utf8'); } catch { return null; }
+  })];
 }
 
 function detectChecks() {
@@ -103,7 +127,7 @@ function runCheck(command, timeoutMs) {
   });
 }
 
-async function run(commands, timeoutMs) {
+async function run(commands, timeoutMs, base) {
   const checks = commands.length ? commands : detectChecks();
   if (!checks.length) {
     console.log('NO CHECKS: nothing was run. Pass a command that proves the change with --cmd.');
@@ -117,22 +141,44 @@ async function run(commands, timeoutMs) {
     const why = result.timedOut ? `timed out after ${timeoutMs / 1000}s` : result.code === null ? `stopped by ${result.signal ?? 'an error'}` : `exit ${result.code}`;
     console.log(`${result.ok ? 'PASS' : 'FAIL'}  ${command}  (${why}, ${result.seconds.toFixed(1)}s)`);
     if (!result.ok) console.log(result.output.trimEnd().split('\n').slice(-TAIL_LINES).map((line) => `  | ${line}`).join('\n'));
-    if (result.ok && NO_TESTS.test(result.output)) console.log('WARNING: the output suggests that zero tests ran.');
+    if (result.ok && ranNoTests(result.output)) {
+      result.empty = true;
+      console.log('  | exit 0, but no test passed: zero tests ran, or all were skipped.');
+    }
   }
   const after = fingerprint();
   if (before !== after) console.log('WARNING: the checks changed files in the working tree.');
   const tests = changedTests();
   if (tests.length) console.log(`NOTE: test files changed since the last commit: ${tests.join(', ')}`);
 
-  const ok = results.every((result) => result.ok);
+  const findings = audit(base);
+  const result = results.some((r) => !r.ok) ? 'NOT_VERIFIED' : results.some((r) => r.empty) ? 'NO_CHECKS' : findings.length ? 'NEEDS_REVIEW' : 'VERIFIED';
   const path = receiptPath();
   if (path && after) {
-    const receipt = { ok, fingerprint: after, at: new Date().toISOString(), checks: results.map(({ command, code, ok: passed }) => ({ command, code, ok: passed })) };
+    const receipt = { schemaVersion: 1, ok: result === 'VERIFIED', result, base, findings, fingerprint: after, at: new Date().toISOString(), checks: results.map(({ command, code, ok: passed, empty = false }) => ({ command, code, ok: passed, empty })) };
     writeFileSync(path, `${JSON.stringify(receipt, null, 2)}\n`);
   }
-  const passed = results.filter((result) => result.ok).length;
-  console.log(`${ok ? 'VERIFIED' : 'NOT VERIFIED'}: ${passed} of ${results.length} checks passed.`);
-  return ok ? 0 : 1;
+  const passed = results.filter((r) => r.ok).length;
+  if (result === 'NEEDS_REVIEW') printFindings(findings);
+  if (base && base === git(['rev-parse', 'HEAD'])?.trim()) console.log('NOTE: compared with the last commit only. Pass --base to include earlier commits.');
+  console.log(result === 'NO_CHECKS' ? 'NO CHECKS: a test command passed without running a test. Name one that proves the change with --cmd.'
+    : `${LABEL[result]}: ${passed} of ${results.length} checks passed${result === 'NEEDS_REVIEW' ? ', but this change weakened its own checks. Show the list above to the user' : ''}.`);
+  return EXIT[result];
+}
+
+function printFindings(findings) {
+  for (const finding of findings) console.log(`REVIEW  ${formatFinding(finding)}`);
+}
+
+function runAudit(base, json) {
+  const findings = audit(base);
+  const result = findings.length ? 'NEEDS_REVIEW' : 'CLEAN';
+  if (json) console.log(JSON.stringify({ schemaVersion: 1, result, base, findings }));
+  else {
+    printFindings(findings);
+    console.log(findings.length ? `NEEDS REVIEW: ${findings.length} change(s) weaken the checks.` : 'CLEAN: no weakened checks found. No check was run.');
+  }
+  return findings.length ? EXIT.NEEDS_REVIEW : 0;
 }
 
 function status() {
@@ -153,27 +199,34 @@ function status() {
     console.log(`STALE: files changed since the checks ran at ${receipt.at}. Run them again.`);
     return 1;
   }
-  console.log(`${receipt.ok ? 'VERIFIED' : 'NOT VERIFIED'}: ${names} (${receipt.at}), and no files have changed since.`);
-  return receipt.ok ? 0 : 1;
+  const result = receipt.result ?? (receipt.ok ? 'VERIFIED' : 'NOT_VERIFIED');
+  printFindings(receipt.findings ?? []);
+  console.log(`${LABEL[result]}: ${names} (${receipt.at}), and no files have changed since.`);
+  return EXIT[result];
 }
 
 function usage(message) {
-  console.error(`${message}\nUsage: verify.mjs run [--cmd "<command>"]... [--timeout <seconds>] | verify.mjs status`);
+  console.error(`${message}\nUsage: verify.mjs run [--cmd "<command>"]... [--timeout <seconds>] [--base <ref>] | verify.mjs audit [--base <ref>] [--json] | verify.mjs status`);
   return 2;
 }
 
 async function main([action, ...args]) {
   if (action === 'status' && !args.length) return status();
-  if (action !== 'run') return usage('Expected "run" or "status".');
+  if (action !== 'run' && action !== 'audit') return usage('Expected "run", "audit" or "status".');
   const commands = [];
-  let timeout = 600;
+  let timeout = 600, ref, json = false;
   for (let i = 0; i < args.length; i += 2) {
     const value = args[i + 1];
-    if (args[i] === '--cmd' && value?.trim()) commands.push(value);
-    else if (args[i] === '--timeout' && Number(value) > 0) timeout = Number(value);
+    if (action === 'audit' && args[i] === '--json') { json = true; i -= 1; }
+    else if (args[i] === '--base' && value?.trim() && !value.startsWith('-')) ref = value;
+    else if (action === 'run' && args[i] === '--cmd' && value?.trim()) commands.push(value);
+    else if (action === 'run' && args[i] === '--timeout' && Number(value) > 0) timeout = Number(value);
     else return usage(`Bad argument: ${args[i]}`);
   }
-  return run(commands, timeout * 1000);
+  const base = resolveBase(ref);
+  if (ref && !base) return usage(`Cannot compare with "${ref}": no such commit, or no shared history.`);
+  if (action === 'audit' && !base) return usage('audit needs a Git repository with a commit.');
+  return action === 'audit' ? runAudit(base, json) : run(commands, timeout * 1000, base);
 }
 
 process.exitCode = await main(process.argv.slice(2));

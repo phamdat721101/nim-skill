@@ -200,6 +200,7 @@ export function registerHarnessVerbs(h: Command): Command {
           enabled: Boolean(cfg), isolation: cfg?.isolation ?? null, skillDoc: bundledSkillDoc(), git: inGit,
           detachedHead: inGit ? git.git(root, ['symbolic-ref', '-q', 'HEAD'], { allowFail: true }) === '' : null,
           shallow: inGit ? git.git(root, ['rev-parse', '--is-shallow-repository'], { allowFail: true }) === 'true' : null,
+          warnings: cfg?.guards.egressAllowlist.length && cfg.isolation !== 'remote' ? ['guards.egressAllowlist is not enforced: local and git-worktree jobs have full network access'] : [],
           daemon: cfg ? readDaemonInfo(resolve(root, cfg.stateDir))?.info ?? null : null,
         });
       } catch (e) { fail(e); }

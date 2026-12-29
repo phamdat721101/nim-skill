@@ -26,3 +26,8 @@ export function changedPaths(cwd: string): string[] {
   const out = git(cwd, ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames']);
   return out.split('\0').filter(Boolean).map((entry) => entry.slice(3)).sort();
 }
+
+/** Raw file text at a commit, or null when the path does not exist there. */
+export function fileAt(cwd: string, ref: string, path: string): string | null {
+  try { return execFileSync('git', [...SAFE, 'show', `${ref}:${path}`], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 }); } catch { return null; }
+}

@@ -1,0 +1,31 @@
+name: ci
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22 }
+      # The auditor comes from the base branch, so a pull request cannot edit its rules. It can still
+      # edit this file: review every change under .github/ by hand.
+      - name: Did this change weaken its own checks?
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'checks-changed')
+        run: |
+          BASE=$(git rev-parse HEAD^1) # HEAD is the merge commit
+          git worktree add -q ../base "$BASE"
+          if [ -f ../base/skills/nim-skill/scripts/integrity.mjs ]; then
+            node ../base/skills/nim-skill/scripts/verify.mjs audit --base "$BASE"
+          else
+            echo "The base branch has no auditor yet."
+          fi
+      - run: npm ci
+      - run: npm test

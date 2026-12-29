@@ -35,6 +35,8 @@ export const jobSpecSchema = z.object({
   maxCostUsd: z.number().nonnegative().optional(),
   env: z.array(z.string().regex(/^[A-Z_][A-Z0-9_]*$/)).max(50).default([]),
   complexity: z.enum(['low', 'high']).optional(),
+  /** The owner expects this job to skip, delete or redefine checks. No default, so existing spec hashes stay the same. */
+  mayChangeChecks: z.boolean().optional(),
   inputs: z.object({ files: z.array(relPath).max(1000) }).strict().optional(),
 }).strict().refine((s) => (s.argv ? 1 : 0) + (s.shell ? 1 : 0) === 1 || s.kind === 'consolidate', 'exactly one of argv or shell is required');
 export type JobSpecInput = z.input<typeof jobSpecSchema>;

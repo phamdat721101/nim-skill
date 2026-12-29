@@ -29,7 +29,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsx watch src/cli.ts",
-    "test": "vitest run --exclude tests/harness-engine.test.ts --exclude tests/e2e/harness-cli.test.ts && vitest run --no-file-parallelism tests/harness-engine.test.ts tests/e2e/harness-cli.test.ts",
+    "test": "vitest run --exclude tests/harness-engine.test.ts --exclude tests/e2e/harness-cli.test.ts --exclude tests/check-integrity.test.ts --exclude tests/nim-skill-verify.test.ts && vitest run --no-file-parallelism tests/harness-engine.test.ts tests/e2e/harness-cli.test.ts tests/check-integrity.test.ts tests/nim-skill-verify.test.ts",
     "test:e2e": "vitest run tests/e2e",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",

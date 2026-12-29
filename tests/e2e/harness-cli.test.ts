@@ -43,9 +43,9 @@ describe('harness CLI e2e', () => {
     const root = project({ isolation: 'git-worktree', maxParallelJobs: 3 });
     const pidFile = join(root, '.nim', 'b-sleeper.pid');
     writeFileSync(join(root, 'dag.json'), JSON.stringify({ version: 1, jobs: [
-      { id: 'a', shell: 'echo a > a.txt', allowedPaths: ['a.txt'] },
-      { id: 'b', shell: `if [ "$NIM_JOB_ATTEMPT" = "1" ]; then sh -c 'echo $$ > ${pidFile}; exec sleep 60'; else echo b > b.txt; fi`, allowedPaths: ['b.txt'] },
-      { id: 'c', shell: 'echo c > c.txt', allowedPaths: ['c.txt'], dependsOn: ['a'] },
+      { id: 'a', shell: 'echo a > a.txt', allowedPaths: ['a.txt'], verify: ['test -f a.txt'] },
+      { id: 'b', shell: `if [ "$NIM_JOB_ATTEMPT" = "1" ]; then sh -c 'echo $$ > ${pidFile}; exec sleep 60'; else echo b > b.txt; fi`, allowedPaths: ['b.txt'], verify: ['test -f b.txt'] },
+      { id: 'c', shell: 'echo c > c.txt', allowedPaths: ['c.txt'], verify: ['test -f c.txt'], dependsOn: ['a'] },
     ] }));
     const t0 = Date.now();
     const handle = harness(root, 'run', '--async', '--dag', 'dag.json');

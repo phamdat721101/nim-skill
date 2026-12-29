@@ -5,6 +5,20 @@ every layer is additive + config-gated (absent/`false` ⇒ byte-identical bare r
 
 ## [Unreleased]
 
+### Fixed
+
+- `verify.mjs` printed `VERIFIED` when no test ran or every test was skipped. It now prints `NO CHECKS` (exit 2).
+- The `nim-harness` commit gate signed receipts for jobs that skipped, deleted or redefined their own tests, and for jobs with no verification command. Both are now blocked. Set `mayChangeChecks: true` on a job, or `guards.requireExitZero: false`, to allow them.
+- An agent job that exits 0 with no output and no changed files is now `FAILED`, not `PASSED`.
+- `.anthropic-skills.yaml` said 0.15.0, and both manifests missed `nim-architect`, `nim-auditor` and `nim-harness`. A test keeps them in step.
+- `npm test` now runs `tests/check-integrity.test.ts` and `tests/nim-skill-verify.test.ts` in the serial pass. Run in parallel, their process launches made unrelated CLI tests time out on macOS.
+
+### Added
+
+- `verify.mjs`: `NEEDS REVIEW` (exit 3), `--base <ref>`, and `audit`, which compares without running a command.
+- `harness doctor` warns that `egressAllowlist` is not enforced for local jobs.
+- CI, with the auditor taken from the base branch.
+
 ### Changed
 
 - The umbrella `SKILL.md` moved from the repo root to `skills/nim-toolkit/` and is now named `nim-toolkit`. A root `SKILL.md` made `npx skills add` copy the whole repo and hide every other skill.

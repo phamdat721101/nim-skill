@@ -120,6 +120,9 @@ export async function runBatch(batchId: string, opts: SchedulerOptions): Promise
             const verdict = classifyRefusal(s.tail.length ? s.tail : buildTail(files, 50, cfg.maxOutputChars), changed);
             if (verdict.detected) { s.status = 'REFUSED'; s.refusal = verdict; }
           }
+          if (spec.kind === 'agent' && inRepo && s.status === 'PASSED' && changed === 0 && s.tail.length === 0) {
+            s.status = 'FAILED'; s.errorClass = 'ambiguous'; s.reason = 'empty result: exit 0 with no output and no changed files';
+          }
         }
       } catch (e) {
         s.status = 'FAILED'; s.errorClass = 'permanent'; s.reason = (e as Error).message.slice(0, 500);

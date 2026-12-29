@@ -78,6 +78,10 @@ always committed **provisional**; approve with `nim-skill memory approve`.
 - Gate: changed files (incl. untracked, renames as two paths) ⊆ `allowedPaths`; no secret
   shapes, binaries, escaping symlinks or host credential values; verify commands exit 0 in the
   worktree; commit runs with hooks disabled; receipt binds tree + parent; trailer `Nim-Receipt`.
+- The gate blocks a job that skips, deletes or redefines its own tests or check commands. Set
+  `"mayChangeChecks": true` on the job when you expect that; the receipt still lists the changes.
+- With `requireExitZero` on, a job with no verify command cannot be committed.
+- An agent job that exits 0 with no output and no changed files is `FAILED`.
 - `local` isolation runs one job at a time and cannot be committed by the gate.
 - Raw `stdout.log`/`stderr.log` stay on local disk (0600) under `.nim/harness/`; only redacted tails surface.
 - Remote sandboxes, OTel export and checkpoint encryption are not in v1.

@@ -109,8 +109,10 @@ describe('nim-harness commit gate, receipts, revalidate and merge (git-worktree)
   });
 
   it('EDGE-05 rollback: a merge conflict or failed post-merge verify stops the queue and keeps the branch', async () => {
+    // These jobs have no verify command, which the gate refuses unless the owner says so.
+    const unverified = { ...wt, guards: { requireExitZero: false } };
     const root = gitRepo({ 'shared.txt': 'base\n' });
-    const e = engine(root, wt);
+    const e = engine(root, unverified);
     const h = await e.submit({ version: 1, jobs: [
       { id: 'p', shell: 'echo p > shared.txt', allowedPaths: ['shared.txt'] },
       { id: 'q', shell: 'echo q > shared.txt', allowedPaths: ['shared.txt'] },
@@ -125,7 +127,7 @@ describe('nim-harness commit gate, receipts, revalidate and merge (git-worktree)
 
     // Semantic conflict: each job passes alone, but b's verify fails once a is merged.
     const root2 = gitRepo();
-    const e2 = engine(root2, wt);
+    const e2 = engine(root2, unverified);
     const h2 = await e2.submit({ version: 1, jobs: [
       { id: 'a', shell: 'echo a > a.txt', allowedPaths: ['a.txt'] },
       { id: 'b', shell: 'echo b > b.txt', allowedPaths: ['b.txt'], verify: ['test ! -f a.txt'] },

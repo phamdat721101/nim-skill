@@ -4,11 +4,14 @@
  * worktree, async) must all pass before a hook-free `git commit` whose trailer
  * carries the receipt's preCommitHash (which binds tree and parent).
  */
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { formatFinding, hiddenFiles, inspectChange } from '../../skills/nim-skill/scripts/integrity.mjs';
 import { hash } from '../knowledge/schema.js';
 import { checkContent, checkPathScope } from '../guard/scope.js';
 import { credentialValues, scrubbedEnv } from '../guard/credentials.js';
 import type { JobCatalog } from './catalog.js';
-import { changedPaths, git } from './git.js';
+import { changedPaths, fileAt, git } from './git.js';
 import { HarnessError, type HarnessdConfig, type JobReceipt, type JobSpec, type ReceiptCheck } from './schema.js';
 import { runCapture } from './worker.js';
 
@@ -24,6 +27,15 @@ export async function runVerify(commands: string[], cwd: string, cfg: HarnessdCo
     checks.push({ name: `verify:${command}`, passed: r.ok, detail: r.ok ? undefined : r.detail || `exit ${r.exitCode}` });
   }
   return checks;
+}
+
+/** The job's own diff must not weaken the checks that judge it, unless the DAG allows it. */
+function checkIntegrity(cwd: string, base: string, files: string[], allowed: boolean): ReceiptCheck {
+  const hidden = hiddenFiles(git(cwd, ['ls-files', '-v', '-z']), (p) => existsSync(join(cwd, p)));
+  // Verification would run files that the commit does not contain, so this is never allowed.
+  if (hidden.length) return { name: 'check-integrity', passed: false, detail: `hidden from git: ${hidden.join(', ')}`.slice(0, 2000) };
+  const findings = inspectChange(files, (p) => fileAt(cwd, base, p), (p) => { try { return readFileSync(join(cwd, p), 'utf8'); } catch { return null; } });
+  return { name: 'check-integrity', passed: allowed || findings.length === 0, detail: findings.length ? findings.map(formatFinding).join('; ').slice(0, 2000) : undefined };
 }
 
 export const verifyCommandsFor = (spec: JobSpec, cfg: HarnessdConfig): string[] => [...new Set([...spec.verify, ...cfg.verificationCommands])];
@@ -51,10 +63,11 @@ export async function commitJob(catalog: JobCatalog, cfg: HarnessdConfig, batchI
   checks.push({ name: 'diff', passed: files.length > 0, detail: files.length ? undefined : 'no changes to commit' });
   if (cfg.guards.enforcePathScope) checks.push(checkPathScope(files, spec.allowedPaths));
   if (cfg.guards.blockSecrets) checks.push(checkContent(cwd, files, credentialValues(env)));
+  checks.push(checkIntegrity(cwd, head, files, spec.mayChangeChecks === true));
   checks.push({ name: 'refusal', passed: !state.refusal?.detected, detail: state.refusal?.detected ? `refusal pattern ${state.refusal.pattern}` : undefined });
   const verify = verifyCommandsFor(spec, cfg);
   if (cfg.guards.requireExitZero) {
-    if (verify.length === 0) checks.push({ name: 'verify', passed: true, detail: 'no verification commands configured' });
+    if (verify.length === 0) checks.push({ name: 'verify', passed: false, detail: 'no verification command: set verify, harnessd.verificationCommands, or guards.requireExitZero=false' });
     else if (checks.every((c) => c.passed)) checks.push(...await runVerify(verify, cwd, cfg, spec, env));
     else checks.push({ name: 'verify', passed: false, detail: 'skipped: earlier gate check failed' });
   }
