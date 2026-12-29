@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { checkStaleness } from '../src/workspace/rules.js';
 import { scanOffStackSignal } from '../src/workspace/signal-scan.js';
 import { scanExistenceOverlap } from '../src/workspace/existence-scan.js';
@@ -123,16 +125,19 @@ describe('createWorkspaceGuard', () => {
   });
 
   it('surfaces a staleWarning independent of the recommendation when the liveness file is stale', () => {
-    // Use this repo's own AGENTS.md (an old, real file) as a stand-in liveness
-    // file with an always-cadence day set, so the mtime is guaranteed to be
-    // from a prior calendar day relative to "now" in any normal test run.
+    // A backdated file of its own: in a fresh checkout every repo file is dated today.
+    const dir = mkdtempSync(join(tmpdir(), 'nim-stale-'));
+    const livenessFile = join(dir, 'status.md');
+    const twoDaysAgo = new Date(Date.now() - 2 * 86_400_000);
+    writeFileSync(livenessFile, 'status\n'); utimesSync(livenessFile, twoDaysAgo, twoDaysAgo);
     const weekday = new Date().toLocaleDateString('en-US', { weekday: 'short' });
     const guard = createWorkspaceGuard({
       stack: ['typescript'], offStackSignalTerms: {},
       clusterWindow: 8, clusterThreshold: 3, existenceOverlapThresholds: { extend: 50, compose: 80, iterate: 20 },
-      livenessFile: 'LICENSE', livenessCadence: [weekday], mode: 'warn',
+      livenessFile, livenessCadence: [weekday], mode: 'warn',
     });
     const result = guard.check({ filePath: 'x.md', content: 'clean typescript content', declaredPurpose: 'x' });
+    rmSync(dir, { recursive: true, force: true });
     expect(result.staleWarning).toBeDefined();
   });
 });
