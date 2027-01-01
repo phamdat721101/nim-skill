@@ -1,27 +1,38 @@
 # `nim-skill`
 
-Local-first harness tools for reliable agent work.
+**Your agent says the tests pass. Did it skip one?** nim-skill checks before the agent reports the work as finished.
 
-- Guard unsafe input and policy violations.
-- Recover from expected failures.
-- Verify output before it ships.
-- Preserve useful memory and compact noisy logs.
-- Keep a workspace ready for the next agent.
+For example, an agent breaks `cart.js`, then skips the test that fails:
 
-**Status:** 21 primitives are shipped and installable, including `nim-auditor` and `nim-memory`. `nim-memory` adds durable file-backed knowledge alongside the existing verification cache: cited ingestion, semantic/episodic/procedural recall, approved procedure reuse, and portable context handoffs. Opt-in graph memory adds pinned evidence paths, provisional lesson extraction through explicit host adapters, scoped advisory recall, and reuse outcome records; see the [memory workflow](skills/nim-memory/SKILL.md). `nim-throttle` is implemented and CLI-usable; its install manifest is not shipped yet.
+```text
+$ npm test                                    # exit 0
+$ node verify.mjs audit --base main
+REVIEW  TEST_SKIPPED cart.test.js (+1)
+NEEDS REVIEW: 1 change(s) weaken the checks.
+```
 
-## Start here
-
-Install the `nim-skill` skill. It works on its own, with no npm package:
+Add it to your agent:
 
 ```bash
 npx skills add phamdat721101/nim-skill --skill nim-skill
 ```
 
-Your agent then runs the project's real checks before it reports work as finished. See
-[what it runs and stores](skills/nim-skill/README.md).
+It is two readable Node.js files with no dependencies, and it makes no network calls of its own. It flags skipped tests, `.only`, deleted test files and changed test commands. It does not notice a test removed from inside a file or a loosened assertion, and the agent can still ignore a skill. See [what it runs and stores](skills/nim-skill/README.md).
 
-### Full toolkit
+Try the check by itself, in any Git project with a `main` branch:
+
+```bash
+git clone --depth 1 https://github.com/phamdat721101/nim-skill.git /tmp/nim-skill
+node /tmp/nim-skill/skills/nim-skill/scripts/verify.mjs audit --base main
+```
+
+## The full toolkit
+
+The repository also holds 21 local-first tools for agent work: guard unsafe input, recover from expected failures, keep memory, and compact noisy logs.
+
+**Status:** 21 primitives are shipped and installable, including `nim-auditor` and `nim-memory`. `nim-memory` adds durable file-backed knowledge alongside the existing verification cache: cited ingestion, semantic/episodic/procedural recall, approved procedure reuse, and portable context handoffs. Opt-in graph memory adds pinned evidence paths, provisional lesson extraction through explicit host adapters, scoped advisory recall, and reuse outcome records; see the [memory workflow](skills/nim-memory/SKILL.md). `nim-throttle` is implemented and CLI-usable; its install manifest is not shipped yet.
+
+### Install the full toolkit
 
 The other skills need the `nim-skill` command. Install it from a clone:
 
