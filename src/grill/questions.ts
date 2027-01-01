@@ -187,10 +187,7 @@ export const XLS65_QUESTIONS: QuestionTemplate[] = [
   },
 ];
 
-// ─── Insurance partner onboarding (Liventy BA→dev pipeline) ─────────────────
-// Grounded in the real §1-§10 Confluence onboarding structure (General Setup,
-// Product, Migration, Contract Import, Partner/Customer Portal, Claim Report &
-// Flow, Fulfilment, Accounting & Reporting, Testing & GoLive Acceptance).
+// ─── Insurance partner onboarding ───────────────────────────────────────────
 
 export const ONBOARDING_QUESTIONS: QuestionTemplate[] = [
   {
